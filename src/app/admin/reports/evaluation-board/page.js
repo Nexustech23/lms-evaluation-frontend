@@ -97,7 +97,7 @@ function Board() {
         {/* ---- the stages ---- */}
         <section className="mt-4 rounded-2xl bg-white p-4 shadow-lg" aria-labelledby="stages-title">
           <h2 id="stages-title" className="text-base font-semibold text-gray-900">{b("stages")}</h2>
-          <div className="mt-3 overflow-x-auto">
+          <div className="mt-3 overflow-x-auto" tabIndex={0} role="region" aria-label={b("stages")}>
             <table className="w-full min-w-[640px] text-sm">
               <thead>
                 <tr className="border-b border-gray-200 text-left text-gray-600">
@@ -148,7 +148,7 @@ function Board() {
         {data.courses.total > 0 && (
           <section className="mt-4 rounded-2xl bg-white p-4 shadow-lg" aria-labelledby="courses-title">
             <h2 id="courses-title" className="text-base font-semibold text-gray-900">{b("courses")} ({nf.format(data.courses.total)})</h2>
-            <div className="mt-3 overflow-x-auto">
+            <div className="mt-3 overflow-x-auto" tabIndex={0} role="region" aria-label={b("courses")}>
               <table className="w-full min-w-[480px] text-sm">
                 <thead>
                   <tr className="border-b border-gray-200 text-left text-gray-600">

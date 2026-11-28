@@ -33,7 +33,7 @@ function Section({ id, title, count, fix, link, truncated, children }) {
       {count > 0 ? (
         <>
           <p className="mt-1 text-sm text-gray-600">{fix}</p>
-          <div className="mt-3 overflow-x-auto">{children}</div>
+          <div className="mt-3 overflow-x-auto" tabIndex={0} role="region" aria-label={title}>{children}</div>
           {truncated && <p className="mt-2 text-xs text-gray-500">{truncated}</p>}
         </>
       ) : (

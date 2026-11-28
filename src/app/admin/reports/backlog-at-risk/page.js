@@ -29,7 +29,7 @@ function Panel({ title, note, children }) {
     <section className="rounded-2xl bg-white p-4 shadow-lg">
       <h2 className="text-base font-semibold text-gray-900">{title}</h2>
       {note && <p className="mt-1 text-xs text-gray-500">{note}</p>}
-      <div className="mt-3 overflow-x-auto">{children}</div>
+      <div className="mt-3 overflow-x-auto" tabIndex={0} role="region" aria-label={title}>{children}</div>
     </section>
   );
 }

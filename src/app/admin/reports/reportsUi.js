@@ -146,7 +146,7 @@ export function ChartCard({ title, note, finding, empty, emptyText, viewLabel, h
             {open ? hideLabel : viewLabel}
           </button>
           {open && (
-            <div className="mt-2 overflow-x-auto">
+            <div className="mt-2 overflow-x-auto" tabIndex={0} role="region" aria-label={title}>
               <table className="w-full min-w-[260px] text-sm">
                 <thead>
                   <tr className="border-b border-gray-200 text-left text-gray-600">

@@ -34,7 +34,7 @@ function Panel({ children }) {
 
 function Table({ columns, rows, numeric = [], rowClass }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={String(columns[0])}>
       <table className="w-full min-w-[480px] text-sm">
         <thead>
           <tr className="border-b border-gray-200 text-left text-gray-600">
