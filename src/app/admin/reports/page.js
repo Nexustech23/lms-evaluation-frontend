@@ -35,6 +35,7 @@ const REPORT_PATHS = {
   "result-analysis": "/admin/reports/result-analysis",
   "backlog-at-risk": "/admin/reports/backlog-at-risk",
   attainment: "/admin/reports/attainment",
+  board: "/admin/reports/evaluation-board",
 };
 // A row can open a report on a particular part of it.
 const ATTENTION_PARAM = { low_pass_programmes: "view=programmes", at_risk: "segment=at-risk" };
@@ -352,6 +353,20 @@ function ReportsHome() {
               name={t("catalogue.attainmentName")}
               question={t("catalogue.attainmentQuestion")}
               status={{ tone: "info", text: t("catalogue.statusCompute") }}
+              meta={[t("catalogue.forAdmin"), t("catalogue.aggregates")]}
+            />
+            <CatalogueCard
+              step={5}
+              href={`${REPORT_PATHS.board}${query}`}
+              name={t("catalogue.boardName")}
+              question={t("catalogue.boardQuestion")}
+              status={
+                tiles.evaluation.value === null
+                  ? { tone: "none", text: t("catalogue.statusNone") }
+                  : tiles.evaluation.pending > 0
+                    ? { tone: "fix", text: t("catalogue.statusFix", { n: nf.format(tiles.evaluation.pending) }) }
+                    : { tone: "ok", text: t("catalogue.statusClear") }
+              }
               meta={[t("catalogue.forAdmin"), t("catalogue.aggregates")]}
             />
           </div>
