@@ -772,7 +772,83 @@
       "attainmentQuestion": "क्या कोर्स आउटकम और प्रोग्राम आउटकम पूरे हो रहे हैं?",
       "boardName": "Evaluation Board",
       "boardQuestion": "Where are the answer sheets stuck, and for how long?",
+      "packsName": "Evidence Packs",
+      "packsQuestion": "Which frozen, dated reports have we issued, and are they still current?",
       "statusCompute": "खोलने पर निकाला जाता है"
+    },
+    "packs": {
+      "reports": {
+        "result-analysis": "Result Analysis",
+        "attainment": "CO / PO Attainment",
+        "data-check": "Data Check",
+        "scorecard": "Committee Scorecard"
+      },
+      "change": {
+        "initial": "First issue for this scope",
+        "scheduled_revision": "Planned revision (for example, late marks added)",
+        "correction_of_error": "Correction of an error"
+      },
+      "issue": {
+        "title": "Issue a new evidence pack",
+        "intro": "Choose what to freeze and for which programme, batch and semester. The numbers are worked out once and stored; the PDF and Excel are made from that stored copy, never from live data.",
+        "report": "Report",
+        "change": "Type of issue",
+        "reason": "Reason",
+        "required": "required for a revision or correction",
+        "reasonHint": "For example: two answer sheets were re-evaluated after the first issue",
+        "button": "Issue evidence pack",
+        "busy": "Issuing...",
+        "warning": "An issued pack can never be changed or deleted. A correction is issued as a new version.",
+        "failed": "The pack could not be issued.",
+        "done": "Issued {ref}, version {version}."
+      },
+      "list": {
+        "title": "Issued packs",
+        "empty": "No evidence pack has been issued yet.",
+        "pdf": "Download PDF",
+        "excel": "Download Excel",
+        "busy": "Preparing...",
+        "downloadFailed": "The file could not be downloaded.",
+        "fingerprints": "Fingerprints",
+        "replaces": "Replaces {ref}"
+      },
+      "col": {
+        "report": "Report",
+        "scope": "Scope",
+        "version": "Version",
+        "status": "Status",
+        "issued": "Issued",
+        "asOf": "Data as of",
+        "ref": "Reference and code",
+        "files": "Files"
+      },
+      "status": {
+        "current": "Current",
+        "superseded": "Superseded by {ref}"
+      },
+      "fp": {
+        "result": "Result (SHA-256)",
+        "pdf": "PDF file (SHA-256)",
+        "xlsx": "Excel file (SHA-256)"
+      },
+      "verify": {
+        "title": "Check a pack",
+        "intro": "Enter the verification code printed on the pack's cover page to see what it is, whether it is still the current version, and its fingerprints.",
+        "code": "Verification code",
+        "button": "Check",
+        "notFound": "No evidence pack has this code.",
+        "failed": "The code could not be checked.",
+        "version": "version {n}",
+        "howTo": "To check a file you hold, compute its SHA-256 (in Windows: certutil -hashfile <file> SHA256) and compare it with the fingerprint above."
+      },
+      "definitions": {
+        "title": "What an evidence pack is",
+        "frozen": "A pack is a report frozen at one moment. Later changes to marks do not change it.",
+        "versions": "A correction is a new version that names the one it replaces. Old versions stay and are marked Superseded.",
+        "aggregate": "A pack holds counts, averages and percentages only. No student is named, and the Backlog report cannot be issued as a pack.",
+        "sign": "The pack has a blank block for hand signatures. The signing is done by people and is not part of the software.",
+        "fingerprint": "A fingerprint (SHA-256) changes if even one letter of the file changes, so it shows the file is the one that was issued."
+      }
     },
     "board": {
       "noSheets": "No answer sheets yet",
