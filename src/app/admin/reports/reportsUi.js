@@ -10,6 +10,16 @@ import { FaArrowDown, FaArrowUp, FaCheckCircle, FaExclamationTriangle, FaMinus }
 export const ANCHOR = "#1d4ed8"; // one anchor colour for chart marks; a failing grade uses the contrasting FAIL colour
 export const FAIL = "#dc2626";
 
+// Grades are ordered, so passing grades share one hue and get lighter from best to worst; failing grades keep the contrasting
+// colour. The number is always printed too, so colour is never the only way to read a grade.
+export function gradeFill(grade, orderedGrades, failGrades) {
+  if (failGrades.includes(grade)) return FAIL;
+  const passing = orderedGrades.filter((g) => !failGrades.includes(g));
+  const index = Math.max(passing.indexOf(grade), 0);
+  const lightness = passing.length > 1 ? 30 + (index / (passing.length - 1)) * 32 : 40;
+  return `hsl(221, 83%, ${Math.round(lightness)}%)`;
+}
+
 export function Skeleton({ className = "" }) {
   return <div aria-hidden="true" className={`animate-pulse rounded-2xl bg-white/60 ${className}`} />;
 }
@@ -41,27 +51,48 @@ const LINKED =
   "block transition hover:shadow-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700";
 
 // A number tile. With `href` the whole tile is one link to the report behind the number.
-export function Tile({ label, value, lines = [], reason, compare, progress, href }) {
+// `help` is a one-line definition opened by a "?" button (works by tap and keyboard, not only by hover); `flag` is a short
+// plain-words note such as "Low number".
+export function Tile({ label, value, lines = [], reason, compare, progress, href, help, helpLabel, flag }) {
+  const [helpOpen, setHelpOpen] = useState(false);
   const missing = value === null || value === undefined;
   const Shell = href ? Link : "div";
+  const shellClass = href ? `-m-4 block rounded-2xl p-4 ${LINKED}` : undefined;
   return (
-    <Shell {...(href ? { href } : {})} className={href ? `${CARD} ${LINKED}` : CARD}>
-      <p className="text-sm font-medium text-gray-600">{label}</p>
-      <p className={`mt-1 text-3xl font-bold ${missing ? "text-gray-400" : "text-gray-900"}`}>{missing ? "-" : value}</p>
-      {missing && reason && <p className="mt-1 text-xs text-gray-500">{reason}</p>}
-      {!missing && progress !== undefined && (
-        <div className="mt-2 h-1.5 w-full rounded-full bg-gray-200" role="presentation">
-          <div className="h-1.5 rounded-full" style={{ width: `${progress}%`, backgroundColor: ANCHOR }} />
-        </div>
+    <div className={`${CARD} relative`}>
+      <Shell {...(href ? { href } : {})} className={shellClass}>
+        <p className={`text-sm font-medium text-gray-600 ${help ? "pr-7" : ""}`}>{label}</p>
+        <p className={`mt-1 text-3xl font-bold ${missing ? "text-gray-400" : "text-gray-900"}`}>{missing ? "-" : value}</p>
+        {missing && reason && <p className="mt-1 text-xs text-gray-500">{reason}</p>}
+        {!missing && flag && <p className="mt-1 text-xs font-medium text-amber-800">{flag}</p>}
+        {!missing && progress !== undefined && (
+          <div className="mt-2 h-1.5 w-full rounded-full bg-gray-200" role="presentation">
+            <div className="h-1.5 rounded-full" style={{ width: `${progress}%`, backgroundColor: ANCHOR }} />
+          </div>
+        )}
+        {!missing && <Comparison compare={compare} />}
+        {!missing &&
+          lines.map((line) => (
+            <p key={line} className="mt-1 text-xs text-gray-600">
+              {line}
+            </p>
+          ))}
+      </Shell>
+      {help && (
+        <>
+          <button
+            type="button"
+            onClick={() => setHelpOpen((v) => !v)}
+            aria-expanded={helpOpen}
+            aria-label={helpLabel}
+            className="absolute right-3 top-3 z-10 inline-flex h-6 w-6 items-center justify-center rounded-full border border-gray-300 text-xs font-bold text-gray-700 hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700"
+          >
+            ?
+          </button>
+          {helpOpen && <p className="mt-2 border-t border-gray-100 pt-2 text-xs text-gray-700">{help}</p>}
+        </>
       )}
-      {!missing && <Comparison compare={compare} />}
-      {!missing &&
-        lines.map((line) => (
-          <p key={line} className="mt-1 text-xs text-gray-600">
-            {line}
-          </p>
-        ))}
-    </Shell>
+    </div>
   );
 }
 

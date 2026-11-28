@@ -718,7 +718,8 @@
     "reason": {
       "no_results": "No results yet",
       "no_answers": "No answer sheets yet",
-      "nothing_to_check": "Nothing to check yet"
+      "nothing_to_check": "Nothing to check yet",
+      "small_group": "Fewer than 10 students: not shown"
     },
     "chart": {
       "passTrend": "Pass % by semester",
@@ -734,7 +735,8 @@
       "appeared": "Appeared",
       "grade": "Grade",
       "students": "Students",
-      "share": "Share"
+      "share": "Share",
+      "hiddenSemesters": "Left off the line: semester {list} (fewer than 10 students)"
     },
     "attention": {
       "view": "View",
@@ -759,7 +761,9 @@
       "loading": "Loading the overview...",
       "error": "The overview could not be loaded.",
       "retry": "Retry",
-      "collegeOnly": "Reports are available for colleges only."
+      "collegeOnly": "Reports are available for colleges only.",
+      "lowNumber": "Low number (10 to 39 students)",
+      "helpLabel": "What does {label} mean?"
     },
     "catalogue": {
       "title": "Report catalogue",
@@ -874,7 +878,12 @@
       "note": {
         "small": "Small group (under {n} students): read the percentage with care.",
         "smallShort": "small group",
-        "belowTarget": "below target"
+        "belowTarget": "below target",
+        "lowNumber": "low number",
+        "hidden": "hidden",
+        "lowNumberExplain": "Low number (10 to 39 students): one student can move the percentage a lot.",
+        "hiddenExplain": "\"<10\" means fewer than 10 students, so no percentage or count is shown. \"hidden\" protects a smaller group next to it.",
+        "hiddenScope": "Fewer than 10 students are in this selection, so no percentage, average or count is shown."
       },
       "empty": "No results yet for this selection.",
       "export": {
