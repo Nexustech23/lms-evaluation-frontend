@@ -26,7 +26,7 @@ import {
 import { AuthContext } from "@/app/AuthContext";
 import { COLLEGE, instituteTypeOf } from "@/institute/instituteKind";
 import Navbar from "@/components/ui/Navbar";
-import { ANCHOR, CatalogueCard, ChartCard, FAIL, SectionTitle, Skeleton, Tile } from "./reportsUi";
+import { ANCHOR, CatalogueCard, ChartCard, SectionTitle, Skeleton, Tile, gradeFill } from "./reportsUi";
 import { ScopeBar, useScope } from "./scope";
 
 // The reports that exist, by the name the API gives them. A tile or a row links only to a report that is built.
@@ -125,6 +125,8 @@ function ReportsHome() {
 
   const { tiles, filters, scope, rules } = data;
   const reason = (tile) => (tile.reason ? t(`reason.${tile.reason}`) : undefined);
+  const flag = (tile) => (tile.state === "low_n" ? t("state.lowNumber") : undefined);
+  const helpLabel = (label) => t("state.helpLabel", { label });
   const date = data.as_of
     ? new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(data.as_of))
     : null;
@@ -157,19 +159,25 @@ function ReportsHome() {
     <Tile key="pass" label={t("tile.passPercent")} value={tiles.pass_percent.value === null ? null : pct(tiles.pass_percent.value)}
       href={`${REPORT_PATHS["result-analysis"]}${query}`}
       reason={reason(tiles.pass_percent)} lines={[t("sub.pass", { n: nf.format(tiles.pass_percent.of ?? 0) })]}
+      flag={flag(tiles.pass_percent)} help={t("definitions.pass")} helpLabel={helpLabel(t("tile.passPercent"))}
       compare={compare(tiles.pass_percent.value, tiles.pass_percent.previous,
         tiles.pass_percent.previous === null ? "" : t("compare.pass", { value: nf.format(tiles.pass_percent.previous ?? 0) }))} />,
     <Tile key="cgpa" label={t("tile.averageCgpa")} value={tiles.average_cgpa.value === null ? null : nf.format(tiles.average_cgpa.value)}
       href={`${REPORT_PATHS["result-analysis"]}${query}`}
-      reason={reason(tiles.average_cgpa)}
+      reason={reason(tiles.average_cgpa)} flag={flag(tiles.average_cgpa)}
+      help={t("definitions.cgpa")} helpLabel={helpLabel(t("tile.averageCgpa"))}
       compare={compare(tiles.average_cgpa.value, tiles.average_cgpa.previous,
         tiles.average_cgpa.previous === null ? "" : t("compare.cgpa", { value: nf.format(tiles.average_cgpa.previous ?? 0) }))} />,
     <Tile key="backlogs" label={data.labels?.backlog && data.labels.backlog !== "Backlog" ? data.labels.backlog : t("tile.backlogs")}
       href={`${REPORT_PATHS["backlog-at-risk"]}${query}${query ? "&" : "?"}segment=backlog`} value={tiles.backlogs.value === null ? null : nf.format(tiles.backlogs.value)}
-      reason={reason(tiles.backlogs)} lines={[t("sub.backlogs", { papers: nf.format(tiles.backlogs.papers ?? 0) })]} />,
+      reason={reason(tiles.backlogs)} lines={[t("sub.backlogs", { papers: nf.format(tiles.backlogs.papers ?? 0) })]}
+      flag={flag(tiles.backlogs)} help={t("definitions.backlogs", { grades: rules.fail_grades.join("/") })}
+      helpLabel={helpLabel(t("tile.backlogs"))} />,
     <Tile key="risk" label={t("tile.atRisk")}
       href={`${REPORT_PATHS["backlog-at-risk"]}${query}${query ? "&" : "?"}segment=at-risk`} value={tiles.at_risk.value === null ? null : nf.format(tiles.at_risk.value)}
-      reason={reason(tiles.at_risk)} lines={[t("sub.atRisk", { n: nf.format(tiles.at_risk.of ?? 0) })]} />,
+      reason={reason(tiles.at_risk)} lines={[t("sub.atRisk", { n: nf.format(tiles.at_risk.of ?? 0) })]}
+      flag={flag(tiles.at_risk)} help={t("definitions.atRisk", { papers: rules.at_risk_failed_papers, cgpa: nf.format(rules.at_risk_min_cgpa) })}
+      helpLabel={helpLabel(t("tile.atRisk"))} />,
   ];
 
   const points = data.pass_trend.points;
@@ -218,7 +226,9 @@ function ReportsHome() {
         {/* ---- charts ---- */}
         <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-12">
           <ChartCard className="lg:col-span-7" title={t("chart.passTrend")}
-            note={[data.pass_trend.batch && t("chart.passTrendBatch", { batch: data.pass_trend.batch }), t("chart.passTrendNote")].filter(Boolean).join(" · ")}
+            note={[data.pass_trend.batch && t("chart.passTrendBatch", { batch: data.pass_trend.batch }), t("chart.passTrendNote"),
+              data.pass_trend.hidden_semesters?.length ? t("chart.hiddenSemesters", { list: data.pass_trend.hidden_semesters.join(", ") }) : null,
+            ].filter(Boolean).join(" · ")}
             empty={!points.length} emptyText={t("chart.empty")} viewLabel={t("chart.viewData")} hideLabel={t("chart.hideData")}
             columns={[t("chart.semester"), t("chart.passPercent"), t("chart.appeared")]}
             rows={points.map((p) => [p.semester, pct(p.pass_pct), p.n])}>
@@ -246,7 +256,7 @@ function ReportsHome() {
                 <YAxis allowDecimals={false} width={36} tick={{ fontSize: 12 }} />
                 <Tooltip formatter={(v) => [nf.format(v), t("chart.students")]} />
                 <Bar dataKey="count" isAnimationActive={false}>
-                  {grades.map((g) => <Cell key={g.grade} fill={rules.fail_grades.includes(g.grade) ? FAIL : ANCHOR} />)}
+                  {grades.map((g) => <Cell key={g.grade} fill={gradeFill(g.grade, grades.map((x) => x.grade), rules.fail_grades)} />)}
                   <LabelList dataKey="count" position="top" fontSize={12} />
                 </Bar>
               </BarChart>

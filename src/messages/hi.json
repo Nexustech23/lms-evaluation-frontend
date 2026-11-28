@@ -707,7 +707,8 @@
     "reason": {
       "no_results": "अभी कोई परिणाम नहीं",
       "no_answers": "अभी कोई उत्तर पुस्तिका नहीं",
-      "nothing_to_check": "अभी जाँचने के लिए कुछ नहीं"
+      "nothing_to_check": "अभी जाँचने के लिए कुछ नहीं",
+      "small_group": "Fewer than 10 students: not shown"
     },
     "chart": {
       "passTrend": "सेमेस्टर के अनुसार उत्तीर्ण %",
@@ -723,7 +724,8 @@
       "appeared": "उपस्थित",
       "grade": "ग्रेड",
       "students": "छात्र",
-      "share": "हिस्सा"
+      "share": "हिस्सा",
+      "hiddenSemesters": "Left off the line: semester {list} (fewer than 10 students)"
     },
     "attention": {
       "view": "देखें",
@@ -748,7 +750,9 @@
       "loading": "सारांश लोड हो रहा है...",
       "error": "सारांश लोड नहीं हो सका।",
       "retry": "पुनः प्रयास करें",
-      "collegeOnly": "रिपोर्ट केवल कॉलेजों के लिए उपलब्ध हैं।"
+      "collegeOnly": "रिपोर्ट केवल कॉलेजों के लिए उपलब्ध हैं।",
+      "lowNumber": "Low number (10 to 39 students)",
+      "helpLabel": "What does {label} mean?"
     },
     "catalogue": {
       "title": "रिपोर्ट सूची",
@@ -863,7 +867,12 @@
       "note": {
         "small": "छोटा समूह ({n} छात्रों से कम): प्रतिशत को सावधानी से पढ़ें।",
         "smallShort": "छोटा समूह",
-        "belowTarget": "लक्ष्य से कम"
+        "belowTarget": "लक्ष्य से कम",
+        "lowNumber": "low number",
+        "hidden": "hidden",
+        "lowNumberExplain": "Low number (10 to 39 students): one student can move the percentage a lot.",
+        "hiddenExplain": "\"<10\" means fewer than 10 students, so no percentage or count is shown. \"hidden\" protects a smaller group next to it.",
+        "hiddenScope": "Fewer than 10 students are in this selection, so no percentage, average or count is shown."
       },
       "empty": "इस चयन के लिए अभी कोई परिणाम नहीं।",
       "export": {

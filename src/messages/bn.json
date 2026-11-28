@@ -698,7 +698,8 @@
     "reason": {
       "no_results": "এখনও কোনো ফলাফল নেই",
       "no_answers": "এখনও কোনো উত্তরপত্র নেই",
-      "nothing_to_check": "এখনও যাচাই করার কিছু নেই"
+      "nothing_to_check": "এখনও যাচাই করার কিছু নেই",
+      "small_group": "Fewer than 10 students: not shown"
     },
     "chart": {
       "passTrend": "সেমেস্টার অনুযায়ী পাশ %",
@@ -714,7 +715,8 @@
       "appeared": "উপস্থিত",
       "grade": "গ্রেড",
       "students": "শিক্ষার্থী",
-      "share": "অংশ"
+      "share": "অংশ",
+      "hiddenSemesters": "Left off the line: semester {list} (fewer than 10 students)"
     },
     "attention": {
       "view": "দেখুন",
@@ -739,7 +741,9 @@
       "loading": "সারসংক্ষেপ লোড হচ্ছে...",
       "error": "সারসংক্ষেপ লোড করা যায়নি।",
       "retry": "আবার চেষ্টা করুন",
-      "collegeOnly": "রিপোর্ট শুধু কলেজের জন্য উপলব্ধ।"
+      "collegeOnly": "রিপোর্ট শুধু কলেজের জন্য উপলব্ধ।",
+      "lowNumber": "Low number (10 to 39 students)",
+      "helpLabel": "What does {label} mean?"
     },
     "catalogue": {
       "title": "রিপোর্ট তালিকা",
@@ -854,7 +858,12 @@
       "note": {
         "small": "ছোট দল ({n} জনের কম শিক্ষার্থী): শতাংশ সাবধানে পড়ুন।",
         "smallShort": "ছোট দল",
-        "belowTarget": "লক্ষ্যের কম"
+        "belowTarget": "লক্ষ্যের কম",
+        "lowNumber": "low number",
+        "hidden": "hidden",
+        "lowNumberExplain": "Low number (10 to 39 students): one student can move the percentage a lot.",
+        "hiddenExplain": "\"<10\" means fewer than 10 students, so no percentage or count is shown. \"hidden\" protects a smaller group next to it.",
+        "hiddenScope": "Fewer than 10 students are in this selection, so no percentage, average or count is shown."
       },
       "empty": "এই নির্বাচনের জন্য এখনও কোনো ফলাফল নেই।",
       "export": {

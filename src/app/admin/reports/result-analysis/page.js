@@ -112,7 +112,11 @@ function ResultAnalysis() {
   }
 
   const { summary, rules } = data;
+  const hiddenScope = summary.state === "suppressed";            // fewer than 10 students in the whole selection
   const empty = summary.appeared === 0;
+  const noValue = hiddenScope ? t("reason.small_group") : t("reason.no_results");
+  const helpLabel = (label) => t("state.helpLabel", { label });
+  const lowFlag = summary.state === "low_n" ? t("state.lowNumber") : undefined;
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(data.generated_at));
   const compare = (value, previous, text) => {
     if (value === null || value === undefined || previous === null || previous === undefined) return undefined;
@@ -120,8 +124,11 @@ function ResultAnalysis() {
     return { direction, directionText: t(`compare.${direction}`), text };
   };
   const failGrades = rules.fail_grades;
-  const anySmall = data.subjects.some((s) => s.small) || data.programmes.some((p) => p.small);
-  const passCell = (value, small) => (value === null ? null : `${pct(value)}${small ? ` (${r("note.smallShort")})` : ""}`);
+  const anyLow = data.subjects.some((s) => s.state === "low_n") || data.programmes.some((p) => p.state === "low_n");
+  const anyHidden = data.subjects.some((s) => s.state === "suppressed") || data.programmes.some((p) => p.state?.startsWith("suppressed"));
+  // A group under 10 students is not in the data at all: its size is shown as "<10" (or "hidden" when it protects a smaller one).
+  const sizeCell = (row) => (row.state === "suppressed" ? "<10" : row.state === "suppressed_neighbour" ? r("note.hidden") : num(row.appeared));
+  const passCell = (value, row) => (value === null ? null : `${pct(value)}${row.state === "low_n" ? ` (${r("note.lowNumber")})` : ""}`);
 
   const subjectChart = data.subjects.filter((s) => s.pass_pct !== null);
   const chartHeight = Math.max(220, subjectChart.length * 34 + 40);
@@ -184,21 +191,25 @@ function ResultAnalysis() {
 
         {/* ---- summary strip, the same on every tab ---- */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <Tile label={r("summary.appeared")} value={empty ? null : num(summary.appeared)} reason={t("reason.no_results")}
+          <Tile label={r("summary.appeared")} value={empty ? null : num(summary.appeared)} reason={noValue} flag={lowFlag}
             lines={[r("summary.passedFailed", { passed: nf.format(summary.passed), failed: nf.format(summary.failed) })]} />
-          <Tile label={r("summary.passPercent")} value={pct(summary.pass_pct)} reason={t("reason.no_results")}
+          <Tile label={r("summary.passPercent")} value={pct(summary.pass_pct)} reason={noValue} flag={lowFlag}
+            help={r("definitions.pass", { grades: failGrades.join("/") })} helpLabel={helpLabel(r("summary.passPercent"))}
             lines={[r("summary.passedOf", { passed: nf.format(summary.passed), appeared: nf.format(summary.appeared) })]}
             compare={compare(summary.pass_pct, summary.previous_pass_pct,
               summary.previous_pass_pct === null ? "" : t("compare.pass", { value: nf.format(summary.previous_pass_pct ?? 0) }))} />
-          <Tile label={r("summary.averageCgpa")} value={num(summary.average_cgpa)} reason={t("reason.no_results")}
+          <Tile label={r("summary.averageCgpa")} value={num(summary.average_cgpa)} reason={noValue}
+            help={r("definitions.cgpa")} helpLabel={helpLabel(r("summary.averageCgpa"))}
             lines={summary.highest_cgpa === null ? [] : [r("summary.highLow", { high: nf.format(summary.highest_cgpa), low: nf.format(summary.lowest_cgpa) })]}
             compare={compare(summary.average_cgpa, summary.previous_average_cgpa,
               summary.previous_average_cgpa === null ? "" : t("compare.cgpa", { value: nf.format(summary.previous_average_cgpa ?? 0) }))} />
-          <Tile label={r("summary.lowestSubject")} value={summary.lowest_subject ? summary.lowest_subject.name : null} reason={t("reason.no_results")}
+          <Tile label={r("summary.lowestSubject")} value={summary.lowest_subject ? summary.lowest_subject.name : null} reason={noValue}
             lines={summary.lowest_subject ? [r("summary.subjectLine", { pct: nf.format(summary.lowest_subject.pass_pct), n: nf.format(summary.lowest_subject.n) })] : []} />
         </div>
 
-        {empty ? (
+        {hiddenScope ? (
+          <p className="mt-4 rounded-2xl bg-white p-4 text-sm text-gray-700 shadow-lg">{r("note.hiddenScope")}</p>
+        ) : empty ? (
           <p className="mt-4 rounded-2xl bg-white p-4 text-sm text-gray-700 shadow-lg">{r("empty")}</p>
         ) : (
           <div className="mt-4 space-y-4">
@@ -208,7 +219,8 @@ function ResultAnalysis() {
                   note={r("chart.target", { value: nf.format(rules.pass_target_percent) })}
                   empty={!subjectChart.length} emptyText={r("empty")} viewLabel={t("chart.viewData")} hideLabel={t("chart.hideData")}
                   columns={[r("col.subject"), r("col.passPercent"), r("col.appeared")]}
-                  rows={subjectChart.map((s) => [s.name, pct(s.pass_pct), s.appeared])}>
+                  rows={subjectChart.map((s) => [s.name,
+                    `${pct(s.pass_pct)}${s.pass_pct < rules.pass_target_percent ? ` (${r("note.belowTarget")})` : ""}`, s.appeared])}>
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={subjectChart} layout="vertical" margin={{ top: 4, right: 40, bottom: 4, left: 8 }}>
                       <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#e5e7eb" />
@@ -247,8 +259,8 @@ function ResultAnalysis() {
                 <Table columns={[r("col.programme"), r("col.appeared"), r("col.passed"), r("col.passPercent"), r("col.averageCgpa")]}
                   numeric={[1, 2, 3, 4]}
                   rows={data.programmes.map((p) => [
-                    p.below_target ? `${p.name} (${r("note.belowTarget")})` : p.name, num(p.appeared), num(p.passed),
-                    passCell(p.pass_pct, p.small), num(p.average_cgpa),
+                    p.below_target ? `${p.name} (${r("note.belowTarget")})` : p.name, sizeCell(p), num(p.passed),
+                    passCell(p.pass_pct, p), num(p.average_cgpa),
                   ])} />
               </Panel>
             )}
@@ -257,7 +269,7 @@ function ResultAnalysis() {
               <Panel>
                 <Table columns={[r("col.subject"), r("col.appeared"), r("col.passed"), r("col.passPercent"), r("col.mean"), r("col.median"), r("col.highest"), r("col.lowest")]}
                   numeric={[1, 2, 3, 4, 5, 6, 7]}
-                  rows={data.subjects.map((s) => [s.name, num(s.appeared), num(s.passed), passCell(s.pass_pct, s.small),
+                  rows={data.subjects.map((s) => [s.name, sizeCell(s), num(s.passed), passCell(s.pass_pct, s),
                     num(s.mean), num(s.median), num(s.highest), num(s.lowest)])} />
               </Panel>
             )}
@@ -267,15 +279,17 @@ function ResultAnalysis() {
                 <Table columns={[r("col.subject"), ...data.grades.order]} numeric={data.grades.order.map((_, i) => i + 1)}
                   rows={[
                     [r("col.allSubjects"), ...data.grades.order.map((g) => nf.format(data.grades.overall.find((o) => o.grade === g)?.count ?? 0))],
-                    ...data.grades.subjects.map((s) => [s.name, ...data.grades.order.map((g) => nf.format(s.counts[g] ?? 0))]),
+                    ...data.grades.subjects.map((s) => [s.name, ...data.grades.order.map((g) => (Object.keys(s.counts).length ? nf.format(s.counts[g] ?? 0) : "<10"))]),
                   ]}
                   rowClass={(index) => (index === 0 ? "bg-gray-50 font-semibold" : "")} />
                 <p className="mt-2 text-xs text-gray-500">{failGrades.join(", ")}</p>
               </Panel>
             )}
 
-            {anySmall && view !== "overview" && view !== "grades" && (
-              <p className="rounded-2xl bg-white p-3 text-xs text-gray-600 shadow-lg">{r("note.small", { n: rules.small_group })}</p>
+            {(anyLow || anyHidden) && view !== "overview" && (
+              <p className="rounded-2xl bg-white p-3 text-xs text-gray-600 shadow-lg">
+                {[anyLow ? r("note.lowNumberExplain") : null, anyHidden ? r("note.hiddenExplain") : null].filter(Boolean).join(" ")}
+              </p>
             )}
           </div>
         )}
