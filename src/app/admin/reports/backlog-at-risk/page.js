@@ -208,10 +208,15 @@ function BacklogAtRisk() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <Tile label={b("summary.withResults")} value={noResults ? null : nf.format(summary.with_results)} reason={t("reason.no_results")} />
           <Tile label={b("summary.backlogStudents", { label })} value={noResults ? null : nf.format(summary.backlog_students)}
-            reason={t("reason.no_results")} lines={[b("summary.papers", { n: nf.format(summary.backlog_papers) })]} />
+            reason={t("reason.no_results")} lines={[b("summary.papers", { n: nf.format(summary.backlog_papers) })]}
+            help={b("definitions.backlog", { grades: rules.fail_grades.join("/") })}
+            helpLabel={t("state.helpLabel", { label: b("summary.backlogStudents", { label }) })} />
           <Tile label={b("summary.atRisk")} value={noResults ? null : nf.format(summary.at_risk_students)} reason={t("reason.no_results")}
-            lines={[b("summary.of", { n: nf.format(summary.with_results) })]} />
-          <Tile label={b("summary.notCleared")} value={nf.format(summary.not_cleared)} />
+            lines={[b("summary.of", { n: nf.format(summary.with_results) })]}
+            help={b("definitions.atRisk", { papers: rules.at_risk_failed_papers, cgpa: nf.format(rules.at_risk_min_cgpa) })}
+            helpLabel={t("state.helpLabel", { label: b("summary.atRisk") })} />
+          <Tile label={b("summary.notCleared")} value={nf.format(summary.not_cleared)}
+            help={b("definitions.notCleared")} helpLabel={t("state.helpLabel", { label: b("summary.notCleared") })} />
         </div>
 
         <p className="mt-3 text-sm text-white/95">
