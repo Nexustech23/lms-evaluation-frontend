@@ -761,7 +761,40 @@
       "statusFollow": "{n} জনের দিকে নজর দিতে হবে",
       "attainmentName": "CO / PO অর্জন",
       "attainmentQuestion": "কোর্স আউটকাম ও প্রোগ্রাম আউটকাম কি পূরণ হচ্ছে?",
+      "boardName": "Evaluation Board",
+      "boardQuestion": "Where are the answer sheets stuck, and for how long?",
       "statusCompute": "খুললে হিসাব করা হয়"
+    },
+    "board": {
+      "noSheets": "No answer sheets yet",
+      "tile": {
+        "total": "Answer sheets",
+        "open": "Still need work",
+        "done": "Evaluated and final"
+      },
+      "stages": "Where the answer sheets are",
+      "courses": "Courses with open sheets",
+      "days": "{n, plural, one {# day} other {# days}}",
+      "ageUnknown": "{n} with no time on record",
+      "approx": "Ageing is approximate: a re-grade resets the evaluated time. The day limits are a starting point, not a standard.",
+      "truncated": "Showing the first {shown} of {total}.",
+      "col": {
+        "stage": "Stage",
+        "sheets": "Sheets",
+        "share": "Share",
+        "oldest": "Longest wait",
+        "owner": "Who acts",
+        "course": "Course",
+        "uploaded": "Not yet evaluated",
+        "waiting": "Waiting for review"
+      },
+      "definitions": {
+        "title": "What this board shows",
+        "stages": "Each answer sheet is in one stage: uploaded and not yet evaluated, evaluated and waiting for faculty review, evaluated with marks final, or reviewed by faculty.",
+        "ageing": "Only the two open stages are aged. Days are whole days since the sheet was evaluated (waiting for review) or uploaded (not yet evaluated).",
+        "limits": "The day groups (0-2, 3-7, 8 or more) are a starting point. They will be set from how long sheets really take once enough have finished.",
+        "names": "No student and no faculty member is named or ranked. The person who acts is shown as a role."
+      }
     },
     "dataCheck": {
       "question": "তথ্য কি প্রস্তুত? কোন কোর্স, পরীক্ষা ও ফলাফল অসম্পূর্ণ?",
