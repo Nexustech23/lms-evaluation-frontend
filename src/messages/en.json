@@ -787,7 +787,50 @@
       "packsQuestion": "Which frozen, dated reports have we issued, and are they still current?",
       "scorecardName": "Committee Scorecard",
       "scorecardQuestion": "How are we doing against our targets, and how much data stands behind each number?",
+      "digestName": "Weekly Summary Email",
+      "digestQuestion": "What would the weekly email say, and is it switched on?",
       "statusCompute": "Worked out when opened"
+    },
+    "digest": {
+      "switch": {
+        "title": "Weekly summary email",
+        "on": "The weekly summary is switched on for your institute.",
+        "off": "The weekly summary is switched off. Nothing will be sent.",
+        "turnOn": "Turn on",
+        "turnOff": "Turn off",
+        "saving": "Saving...",
+        "failed": "The setting could not be saved."
+      },
+      "delivery": {
+        "configured": "Email delivery is set up on the server.",
+        "notConfigured": "Email delivery is not set up on the server yet, so nothing will be sent even if you turn this on. You can still see exactly what the email would say below."
+      },
+      "preview": {
+        "title": "What the email would say now",
+        "intro": "This is the email as it would be sent now, to {to}. Nothing is sent by looking at it.",
+        "subject": "Subject",
+        "note": "The numbers use the same rules as the Reports pages: a rate from fewer than 10 students is not shown, and no student is named."
+      },
+      "recent": {
+        "title": "The last few weeks",
+        "none": "No summary has been sent yet.",
+        "week": "Week",
+        "status": "What happened",
+        "at": "When",
+        "s": {
+          "sent": "Sent",
+          "sending": "Sending",
+          "failed": "Failed, will be tried again",
+          "not_configured": "Not sent: email delivery is not set up"
+        }
+      },
+      "definitions": {
+        "title": "About the weekly summary",
+        "what": "One short email a week with a few numbers, up to three things that need attention, and a link to Reports.",
+        "names": "It never names a student or a faculty member. When nothing needs attention it says so, with the time.",
+        "weekly": "At most one email per week to each recipient, even if the sending task runs more than once.",
+        "stop": "Every email has a link to stop it. You can also turn it off here."
+      }
     },
     "scorecard": {
       "changed": "What changed",

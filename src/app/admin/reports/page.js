@@ -38,6 +38,7 @@ const REPORT_PATHS = {
   board: "/admin/reports/evaluation-board",
   packs: "/admin/reports/evidence-packs",
   scorecard: "/admin/reports/scorecard",
+  digest: "/admin/reports/weekly-summary",
 };
 // A row can open a report on a particular part of it.
 const ATTENTION_PARAM = { low_pass_programmes: "view=programmes", at_risk: "segment=at-risk" };
@@ -385,6 +386,14 @@ function ReportsHome() {
               href={`${REPORT_PATHS.scorecard}${query}`}
               name={t("catalogue.scorecardName")}
               question={t("catalogue.scorecardQuestion")}
+              status={{ tone: "info", text: t("catalogue.statusCompute") }}
+              meta={[t("catalogue.forAdmin"), t("catalogue.aggregates")]}
+            />
+            <CatalogueCard
+              step={8}
+              href={`${REPORT_PATHS.digest}${query}`}
+              name={t("catalogue.digestName")}
+              question={t("catalogue.digestQuestion")}
               status={{ tone: "info", text: t("catalogue.statusCompute") }}
               meta={[t("catalogue.forAdmin"), t("catalogue.aggregates")]}
             />
