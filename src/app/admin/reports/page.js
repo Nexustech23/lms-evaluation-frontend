@@ -230,7 +230,8 @@ function ReportsHome() {
             note={[data.pass_trend.batch && t("chart.passTrendBatch", { batch: data.pass_trend.batch }), t("chart.passTrendNote"),
               data.pass_trend.hidden_semesters?.length ? t("chart.hiddenSemesters", { list: data.pass_trend.hidden_semesters.join(", ") }) : null,
             ].filter(Boolean).join(" · ")}
-            empty={!points.length} emptyText={t("chart.empty")} viewLabel={t("chart.viewData")} hideLabel={t("chart.hideData")}
+            empty={!points.length} viewLabel={t("chart.viewData")} hideLabel={t("chart.hideData")}
+            emptyText={data.pass_trend.hidden_semesters?.length ? t("chart.hiddenSemesters", { list: data.pass_trend.hidden_semesters.join(", ") }) : t("chart.empty")}
             columns={[t("chart.semester"), t("chart.passPercent"), t("chart.appeared")]}
             rows={points.map((p) => [p.semester, pct(p.pass_pct), p.n])}>
             <ResponsiveContainer width="100%" height="100%">
