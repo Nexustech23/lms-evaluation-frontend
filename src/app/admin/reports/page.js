@@ -225,7 +225,7 @@ function ReportsHome() {
 
         {/* ---- charts ---- */}
         <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <ChartCard className="lg:col-span-7" title={t("chart.passTrend")}
+          <ChartCard className="lg:col-span-7" title={t("chart.passTrend")} finding={data.findings?.pass_trend}
             note={[data.pass_trend.batch && t("chart.passTrendBatch", { batch: data.pass_trend.batch }), t("chart.passTrendNote"),
               data.pass_trend.hidden_semesters?.length ? t("chart.hiddenSemesters", { list: data.pass_trend.hidden_semesters.join(", ") }) : null,
             ].filter(Boolean).join(" · ")}
@@ -244,7 +244,7 @@ function ReportsHome() {
             </ResponsiveContainer>
           </ChartCard>
 
-          <ChartCard className="lg:col-span-5" title={t("chart.grades")}
+          <ChartCard className="lg:col-span-5" title={t("chart.grades")} finding={data.findings?.grades}
             note={data.grade_distribution.semester ? t("chart.gradesSemester", { n: data.grade_distribution.semester }) : undefined}
             empty={!grades.length} emptyText={t("chart.empty")} viewLabel={t("chart.viewData")} hideLabel={t("chart.hideData")}
             columns={[t("chart.grade"), t("chart.students"), t("chart.share")]}

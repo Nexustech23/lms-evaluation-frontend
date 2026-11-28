@@ -969,6 +969,15 @@
     },
     "attainment": {
       "question": "Are the course outcomes and programme outcomes being met?",
+      "chart": {
+        "title": "Programme outcome attainment",
+        "note": "All courses worked out, one bar per programme outcome",
+        "target": "Target {value}%",
+        "noTarget": "No target set",
+        "po": "Programme outcome",
+        "percent": "Attained %",
+        "belowTarget": "below target"
+      },
       "tooMany": "This scope has {n} courses, more than the {limit} that can be worked out at once. Choose a programme, a batch or a semester.",
       "empty": "No course in this scope has answer sheets to work out.",
       "semesterAll": "All semesters",

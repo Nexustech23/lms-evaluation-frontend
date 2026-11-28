@@ -958,6 +958,15 @@
     },
     "attainment": {
       "question": "क्या कोर्स आउटकम और प्रोग्राम आउटकम पूरे हो रहे हैं?",
+      "chart": {
+        "title": "Programme outcome attainment",
+        "note": "All courses worked out, one bar per programme outcome",
+        "target": "Target {value}%",
+        "noTarget": "No target set",
+        "po": "Programme outcome",
+        "percent": "Attained %",
+        "belowTarget": "below target"
+      },
       "tooMany": "इस दायरे में {n} कोर्स हैं, जो एक बार में निकाले जा सकने वाले {limit} से ज़्यादा हैं। कोई प्रोग्राम, बैच या सेमेस्टर चुनें।",
       "empty": "इस दायरे के किसी कोर्स में निकालने लायक उत्तर पुस्तिकाएँ नहीं हैं।",
       "semesterAll": "सभी सेमेस्टर",
