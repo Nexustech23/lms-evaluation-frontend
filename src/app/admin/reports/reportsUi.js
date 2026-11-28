@@ -121,13 +121,14 @@ export function CatalogueCard({ step, href, name, question, status, meta = [] })
 }
 
 // A chart with a title, a note about what it covers, and a table of the same numbers for people who cannot see the chart.
-export function ChartCard({ title, note, empty, emptyText, viewLabel, hideLabel, columns, rows, children, className = "", height = 220 }) {
+export function ChartCard({ title, note, finding, empty, emptyText, viewLabel, hideLabel, columns, rows, children, className = "", height = 220 }) {
   const [open, setOpen] = useState(false);
   return (
     <figure className={`min-w-0 rounded-2xl bg-white p-4 shadow-lg ${className}`}>
       <figcaption className="mb-2">
         <span className="block text-base font-semibold text-gray-900">{title}</span>
         {note && <span className="block text-xs text-gray-500">{note}</span>}
+        {finding && <span className="mt-1 block text-sm text-gray-800">{finding}</span>}
       </figcaption>
       {empty ? (
         <p className="flex items-center justify-center text-center text-sm text-gray-500" style={{ height: 220 }}>{emptyText}</p>

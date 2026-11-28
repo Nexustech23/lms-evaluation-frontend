@@ -215,7 +215,7 @@ function ResultAnalysis() {
           <div className="mt-4 space-y-4">
             {view === "overview" && (
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-                <ChartCard className="lg:col-span-7" title={r("chart.subjectPass")} height={chartHeight}
+                <ChartCard className="lg:col-span-7" title={r("chart.subjectPass")} height={chartHeight} finding={data.findings?.subject_pass}
                   note={r("chart.target", { value: nf.format(rules.pass_target_percent) })}
                   empty={!subjectChart.length} emptyText={r("empty")} viewLabel={t("chart.viewData")} hideLabel={t("chart.hideData")}
                   columns={[r("col.subject"), r("col.passPercent"), r("col.appeared")]}
@@ -236,7 +236,7 @@ function ResultAnalysis() {
                   </ResponsiveContainer>
                 </ChartCard>
 
-                <ChartCard className="lg:col-span-5" title={r("chart.cgpaBands")}
+                <ChartCard className="lg:col-span-5" title={r("chart.cgpaBands")} finding={data.findings?.cgpa}
                   empty={!data.cgpa_distribution.length} emptyText={r("empty")} viewLabel={t("chart.viewData")} hideLabel={t("chart.hideData")}
                   columns={[r("chart.band"), r("chart.students")]} rows={data.cgpa_distribution.map((b) => [b.label, nf.format(b.count)])}>
                   <ResponsiveContainer width="100%" height="100%">

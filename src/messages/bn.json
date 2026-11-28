@@ -949,6 +949,15 @@
     },
     "attainment": {
       "question": "কোর্স আউটকাম ও প্রোগ্রাম আউটকাম কি পূরণ হচ্ছে?",
+      "chart": {
+        "title": "Programme outcome attainment",
+        "note": "All courses worked out, one bar per programme outcome",
+        "target": "Target {value}%",
+        "noTarget": "No target set",
+        "po": "Programme outcome",
+        "percent": "Attained %",
+        "belowTarget": "below target"
+      },
       "tooMany": "এই পরিসরে {n} টি কোর্স আছে, যা একবারে হিসাব করা যায় এমন {limit} টির বেশি। একটি প্রোগ্রাম, ব্যাচ বা সেমেস্টার বেছে নিন।",
       "empty": "এই পরিসরের কোনো কোর্সে হিসাব করার মতো উত্তরপত্র নেই।",
       "semesterAll": "সব সেমেস্টার",

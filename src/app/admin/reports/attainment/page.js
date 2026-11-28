@@ -11,7 +11,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { AuthContext } from "@/app/AuthContext";
 import { COLLEGE, instituteTypeOf } from "@/institute/instituteKind";
 import Navbar from "@/components/ui/Navbar";
-import { Skeleton, Tile } from "../reportsUi";
+import { Bar, BarChart, CartesianGrid, Cell, LabelList, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { ANCHOR, ChartCard, FAIL, Skeleton, Tile } from "../reportsUi";
 import { ScopeBar, scopeParams, useDownload, useReportData, useScope } from "../scope";
 
 const dash = (value) => (value === null || value === undefined || value === "" ? "-" : value);
@@ -122,6 +123,11 @@ function Attainment() {
   const leftOut = (counts.no_data || 0) + (counts.pending_review || 0) + (counts.no_targets || 0);
   const computed = !data.too_many && counts.computed > 0;
   const fixNote = (status) => (status === "ok" ? null : a(`fix.${status}`));
+  // One bar per programme outcome across every course worked out. The target line is the institute's own target for programme
+  // outcome attainment; with none set there is no line and no gap is claimed. A bar below the target is also said in words.
+  const poTarget = data.po_target ?? null;
+  const poBars = data.po_codes.filter((po) => overall?.po?.[po]).map((po) => ({ po, percent: overall.po[po].percent }));
+  const below = (value) => poTarget !== null && value < poTarget;
 
   return shell(
     <>
@@ -180,6 +186,28 @@ function Attainment() {
             ) : null}
 
             <div className="mt-4 space-y-4">
+              {poBars.length > 0 && (
+                <ChartCard title={a("chart.title")}
+                  note={`${a("chart.note")} · ${poTarget === null ? a("chart.noTarget") : a("chart.target", { value: nf.format(poTarget) })}`}
+                  finding={data.findings?.po} height={Math.max(220, poBars.length * 34 + 40)}
+                  viewLabel={t("chart.viewData")} hideLabel={t("chart.hideData")}
+                  columns={[a("chart.po"), a("chart.percent")]}
+                  rows={poBars.map((b) => [b.po, `${nf.format(b.percent)}%${below(b.percent) ? ` (${a("chart.belowTarget")})` : ""}`])}>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={poBars} layout="vertical" margin={{ top: 4, right: 40, bottom: 4, left: 8 }}>
+                      <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#e5e7eb" />
+                      <XAxis type="number" domain={[0, 100]} tickFormatter={(v) => `${v}%`} tick={{ fontSize: 12 }} />
+                      <YAxis type="category" dataKey="po" width={56} tick={{ fontSize: 12 }} />
+                      <Tooltip formatter={(v) => [`${nf.format(v)}%`, a("chart.percent")]} />
+                      {poTarget !== null && <ReferenceLine x={poTarget} stroke="#6b7280" strokeDasharray="4 4" />}
+                      <Bar dataKey="percent" isAnimationActive={false} minPointSize={2}>
+                        {poBars.map((b) => <Cell key={b.po} fill={below(b.percent) ? FAIL : ANCHOR} />)}
+                        <LabelList dataKey="percent" position="right" formatter={(v) => `${nf.format(v)}%`} fontSize={12} />
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                </ChartCard>
+              )}
               {data.programmes.length > 0 && (
                 <Panel title={a("section.programmes")} note={a("heat.note")}>
                   <PoTable firstColumn={a("col.programme")} groups={data.programmes} poCodes={data.po_codes} t={a} nf={nf} />
