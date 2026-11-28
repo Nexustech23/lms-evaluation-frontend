@@ -176,8 +176,10 @@ function Attainment() {
               <Tile label={a("summary.computed")} value={counts.in_scope ? nf.format(counts.computed) : null} reason={a("empty")}
                 lines={[a("summary.ofN", { n: nf.format(counts.in_scope) }), a("summary.withPo", { n: nf.format(counts.with_po) })]} />
               <Tile label={a("summary.cos")} value={overall && overall.co_total ? `${nf.format(Math.round((overall.co_attained / overall.co_total) * 100))}%` : null}
-                reason={a("empty")} lines={overall && overall.co_total ? [a("summary.coLine", { attained: nf.format(overall.co_attained), total: nf.format(overall.co_total) })] : []} />
+                reason={a("empty")} lines={overall && overall.co_total ? [a("summary.coLine", { attained: nf.format(overall.co_attained), total: nf.format(overall.co_total) })] : []}
+                help={a("definitions.co")} helpLabel={t("state.helpLabel", { label: a("summary.cos") })} />
               <Tile label={a("summary.leftOut")} value={counts.in_scope ? nf.format(leftOut) : null}
+                help={a("definitions.left")} helpLabel={t("state.helpLabel", { label: a("summary.leftOut") })}
                 lines={counts.no_matrix ? [`${a("status.no_matrix")}: ${nf.format(counts.no_matrix)}`] : []} />
             </div>
 

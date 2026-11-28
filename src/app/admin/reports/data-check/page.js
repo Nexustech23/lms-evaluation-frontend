@@ -159,12 +159,16 @@ function DataCheck() {
         {/* ---- summary strip: the same numbers as the dashboard tiles ---- */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <Tile label={d("summary.courses")} value={missing(summary.courses.count)} reason={t("reason.nothing_to_check")}
+            help={d("definitions.courses")} helpLabel={t("state.helpLabel", { label: d("summary.courses") })}
             lines={[d("summary.of", { n: nf.format(summary.courses.of) })]} />
           <Tile label={d("summary.exams")} value={missing(summary.exams.count)} reason={t("reason.nothing_to_check")}
+            help={d("definitions.exams")} helpLabel={t("state.helpLabel", { label: d("summary.exams") })}
             lines={[d("summary.of", { n: nf.format(summary.exams.of) })]} />
           <Tile label={d("summary.evaluation")} value={summary.evaluation.of ? nf.format(summary.evaluation.pending) : null}
-            reason={t("reason.no_answers")} lines={[d("summary.of", { n: nf.format(summary.evaluation.of) })]} />
-          <Tile label={d("summary.stale")} value={missing(summary.stale.count)} reason={t("reason.nothing_to_check")} />
+            reason={t("reason.no_answers")} lines={[d("summary.of", { n: nf.format(summary.evaluation.of) })]}
+            help={d("definitions.evaluation")} helpLabel={t("state.helpLabel", { label: d("summary.evaluation") })} />
+          <Tile label={d("summary.stale")} value={missing(summary.stale.count)} reason={t("reason.nothing_to_check")}
+            help={d("definitions.stale")} helpLabel={t("state.helpLabel", { label: d("summary.stale") })} />
         </div>
 
         {!data.checks_ran ? (
