@@ -774,7 +774,55 @@
       "boardQuestion": "Where are the answer sheets stuck, and for how long?",
       "packsName": "Evidence Packs",
       "packsQuestion": "Which frozen, dated reports have we issued, and are they still current?",
+      "scorecardName": "Committee Scorecard",
+      "scorecardQuestion": "How are we doing against our targets, and how much data stands behind each number?",
       "statusCompute": "खोलने पर निकाला जाता है"
+    },
+    "scorecard": {
+      "changed": "What changed",
+      "measures": "The measures",
+      "gaps": "Data gaps",
+      "issueAsPack": "Issue as an evidence pack",
+      "atLeast": "at least",
+      "atMost": "at most",
+      "targetNotSet": "Target not set",
+      "col": {
+        "measure": "Measure",
+        "value": "Value",
+        "basis": "Based on",
+        "target": "Target",
+        "status": "Status"
+      },
+      "change": {
+        "clear_rise": "Clear rise",
+        "clear_fall": "Clear fall",
+        "no_clear_change": "No clear change",
+        "points": "points",
+        "now": "now {a} of {b}",
+        "before": "before {a} of {b}"
+      },
+      "symbols": "Status symbols: (+) on target, (-) below target, (~) provisional, (?) not enough data, (.) target not set.",
+      "targets": {
+        "title": "Targets",
+        "intro": "A target is whatever your institute decides. None is filled in for you; until you set one the scorecard shows the value and 'Target not set'. Changing a target keeps the old one in the history.",
+        "atLeast": "Good when at least this",
+        "atMost": "Good when at most this",
+        "none": "No target set yet.",
+        "current": "Now {value}%, set by {by} on {date}; review by {review}.",
+        "reviewDue": "Review is due.",
+        "valueLabel": "Target (%)",
+        "reviewLabel": "Review by",
+        "save": "Save target",
+        "busy": "Saving...",
+        "saved": "Target saved.",
+        "failed": "The target could not be saved."
+      },
+      "definitions": {
+        "title": "How this scorecard is worked out",
+        "targets": "A status of On target or Below target appears only when the institute has set a target and all the data is in.",
+        "readiness": "A measure built from part of the data says so (Provisional) and gets no status; with less than half the data it is Not enough data.",
+        "change": "A change from the last semester is called clear only when both groups have 10 or more students and the 95% range of the difference excludes zero. Otherwise it is No clear change."
+      }
     },
     "packs": {
       "reports": {
