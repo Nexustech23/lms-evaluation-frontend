@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowRight, ArrowUpRight, CheckCircle2 } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, CheckCircle2, Minus } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, Line, LineChart, ReferenceLine,
   ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import styles from "./overview.module.css";
@@ -45,12 +45,30 @@ export function overviewSubjects(overview, analysis) {
     .slice().sort((a, b) => a.pass_pct - b.pass_pct || a.name.localeCompare(b.name)).slice(0, 6);
 }
 
-function Metric({ label, value, href, context, comparison, note, progress, primary = false }) {
+// How a figure moved since the previous semester. Nothing is said when the two are not comparable (no previous figure, a
+// previous semester that mixes batches, or a group under 10 students, which never reaches this far). `higherIsBetter` decides
+// whether a rise is green or red; a low-number group, or no change, stays grey so noise does not look like good or bad news.
+export function deltaBadge(tile, { higherIsBetter = true } = {}) {
+  if (!present(tile?.value) || !present(tile?.previous) || tile.previous_mixes_batches) return null;
+  const diff = Math.round((tile.value - tile.previous) * 100) / 100;
+  const direction = diff > 0 ? "up" : diff < 0 ? "down" : "same";
+  const tone = direction === "same" || tile.state === "low_n" ? "flat" : (direction === "up") === higherIsBetter ? "good" : "bad";
+  return { diff, direction, tone };
+}
+
+const DELTA_ICON = { up: ArrowUp, down: ArrowDown, same: Minus };
+
+function Metric({ label, value, href, context, delta, note, progress, primary = false }) {
   return <Link href={href} className={`${styles.metric} ${primary ? styles.primaryMetric : ""}`}>
     <span className={styles.metricLabel}>{label}</span><span className={styles.metricValue}>{value ?? "—"}</span>
     {present(progress) && <span className={styles.progress} role="img" aria-label={`${label}: ${progress}%`}>
       <span style={{ width: `${Math.max(0, Math.min(100, progress))}%` }} /></span>}
-    {comparison && <span className={styles.comparison}>{comparison}</span>}
+    {delta && <span className={styles.comparison}>
+      <span className={`${styles.delta} ${styles[`delta_${delta.tone}`]}`} aria-hidden="true">
+        {(() => { const Icon = DELTA_ICON[delta.direction]; return <Icon size={12} strokeWidth={2.5} />; })()}{delta.text}</span>
+      <span className="sr-only">{delta.aria}</span>
+      <span className={styles.deltaWhere} aria-hidden="true">{delta.where}</span>
+    </span>}
     {context && <span className={styles.metricContext}>{context}</span>}
     {note && <span className={styles.metricNote}>{note}</span>}
   </Link>;
@@ -123,12 +141,19 @@ export function ReportsDashboard({ data, analysis, requestedScope, analysisLoadi
   const query = requestedScope.query;
   const reason = (tile) => tile.reason ? t(`reason.${tile.reason}`) : null;
   const flag = (tile) => tile.state === "low_n" ? t("state.lowNumber") : null;
+  const where = present(scope.semester) && scope.semester > 1 ? t("executive.vsSemester", { n: scope.semester - 1 }) : t("executive.vsPrevious");
   const delta = (tile, percent = false) => {
-    if (!present(tile.value) || !present(tile.previous)) return null;
-    const difference = tile.value - tile.previous;
-    return t(percent ? "executive.passChange" : "executive.cgpaChange", {
-      value: `${difference > 0 ? "+" : ""}${nf.format(difference)}`,
-    });
+    const badge = deltaBadge(tile);
+    if (!badge) return null;
+    const size = nf.format(Math.abs(badge.diff));
+    const sign = badge.direction === "up" ? "+" : badge.direction === "down" ? "-" : "";
+    const spoken = percent ? t("executive.ppWords", { value: size }) : size;
+    return {
+      ...badge, where,
+      text: badge.direction === "same" ? `0${percent ? " pp" : ""}` : `${sign}${size}${percent ? " pp" : ""}`,
+      aria: badge.direction === "same" ? t("executive.deltaSame", { where })
+        : t(badge.direction === "up" ? "executive.deltaUp" : "executive.deltaDown", { value: spoken, where }),
+    };
   };
   const evaluation = tiles.evaluation;
   const completion = present(evaluation.value) && present(evaluation.of) && evaluation.of > 0
@@ -153,9 +178,9 @@ export function ReportsDashboard({ data, analysis, requestedScope, analysisLoadi
       {scope.semester ? ` · ${t("filters.semester")} ${scope.semester}` : ""}</span>{date && <span>{t("asOf", { date })}</span>}</div>
     <section className={styles.metrics} aria-label={t("overview")}>
       <Metric primary label={t("tile.passPercent")} value={pct(tiles.pass_percent.value)} href={reportHref("result-analysis", query)}
-        comparison={delta(tiles.pass_percent, true)} context={present(tiles.pass_percent.value) ? t("sub.pass", { n: num(tiles.pass_percent.of) }) : reason(tiles.pass_percent)} note={flag(tiles.pass_percent)} />
+        delta={delta(tiles.pass_percent, true)} context={present(tiles.pass_percent.value) ? t("sub.pass", { n: num(tiles.pass_percent.of) }) : reason(tiles.pass_percent)} note={flag(tiles.pass_percent)} />
       <Metric label={t("tile.averageCgpa")} value={present(tiles.average_cgpa.value) ? num(tiles.average_cgpa.value) : null}
-        href={reportHref("result-analysis", query)} comparison={delta(tiles.average_cgpa)}
+        href={reportHref("result-analysis", query)} delta={delta(tiles.average_cgpa)}
         context={present(tiles.average_cgpa.value) ? t("executive.publishedResults") : reason(tiles.average_cgpa)} note={flag(tiles.average_cgpa)} />
       <Metric label={data.labels?.backlog || t("tile.backlogs")} value={present(tiles.backlogs.value) ? num(tiles.backlogs.value) : null}
         href={reportHref("backlog-at-risk", query, "segment=backlog")}
