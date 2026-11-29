@@ -191,7 +191,7 @@ function ReportsHome() {
   return shell(
     <>
       {/* ---- header: when the numbers are from, and the way to the sections ---- */}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-white">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white px-3 py-2 text-sm text-gray-900 shadow-lg">
         <p className="text-sm">{date ? t("asOf", { date }) : t("noDate")}</p>
         <nav className="flex gap-4 text-sm font-medium" aria-label={t("title")}>
           <a href="#overview" className="underline-offset-2 hover:underline">{t("jumpOverview")}</a>
@@ -222,9 +222,9 @@ function ReportsHome() {
 
         {/* ---- overview tiles ---- */}
         <SectionTitle id="overview">{t("overview")}</SectionTitle>
-        <h3 className="mb-2 mt-3 text-sm font-semibold text-white/90">{t("groupReadiness")}</h3>
+        <h3 className="mb-2 mt-3 inline-block rounded-lg bg-white px-3 py-1 text-sm font-semibold text-gray-900 shadow">{t("groupReadiness")}</h3>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">{readiness}</div>
-        <h3 className="mb-2 mt-5 text-sm font-semibold text-white/90">{t("groupResults")}</h3>
+        <h3 className="mb-2 mt-5 inline-block rounded-lg bg-white px-3 py-1 text-sm font-semibold text-gray-900 shadow">{t("groupResults")}</h3>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">{results}</div>
 
         {/* ---- charts ---- */}

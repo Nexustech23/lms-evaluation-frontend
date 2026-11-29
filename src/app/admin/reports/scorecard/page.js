@@ -146,24 +146,24 @@ function Scorecard() {
 
   return shell(
     <>
-      <div className="text-white">
+      <div className="rounded-2xl bg-white px-4 py-3 text-gray-900 shadow-lg">
         <nav aria-label="breadcrumb" className="text-sm">
           <Link href={`/admin/reports${scope.query}`} className="underline-offset-2 hover:underline">{t("title")}</Link>
           <span aria-hidden="true"> › </span>
           <span aria-current="page">{t("catalogue.scorecardName")}</span>
         </nav>
         <h1 className="mt-1 text-2xl font-bold">{t("catalogue.scorecardName")}</h1>
-        <p className="text-sm text-white/90">{t("catalogue.scorecardQuestion")}</p>
-        <p className="mt-1 text-sm text-white/90">{date ? t("asOf", { date }) : t("noDate")}</p>
+        <p className="text-sm text-gray-700">{t("catalogue.scorecardQuestion")}</p>
+        <p className="mt-1 text-sm text-gray-700">{date ? t("asOf", { date }) : t("noDate")}</p>
       </div>
 
       <ScopeBar filters={data.filters} scope={data.scope} programme={scope.programme} batch={scope.batch}
         semester={scope.semester} update={scope.update} />
 
-      <div className="flex flex-wrap items-center justify-end gap-3 text-sm text-white">
-        <Link href={`/admin/reports/evidence-packs${scope.query}`} className="underline underline-offset-2">{s("issueAsPack")}</Link>
+      <div className="flex flex-wrap items-center justify-end gap-3 rounded-2xl bg-white px-3 py-2 text-sm text-gray-900 shadow-lg">
+        <Link href={`/admin/reports/evidence-packs${scope.query}`} className="font-medium text-blue-800 underline underline-offset-2">{s("issueAsPack")}</Link>
         <button type="button" onClick={() => run("pdf", "/api/reports/scorecard/pdf", scopeParams(scope), "committee-scorecard.pdf")}
-          disabled={busy !== ""} className="rounded-lg bg-white px-4 py-2 font-semibold text-gray-900 shadow hover:bg-gray-100 disabled:opacity-60">
+          disabled={busy !== ""} className="rounded-lg border border-gray-300 bg-white px-4 py-2 font-semibold text-gray-900 shadow hover:bg-gray-100 disabled:opacity-60">
           {busy === "pdf" ? t("pdf.busy") : t("pdf.button")}
         </button>
       </div>

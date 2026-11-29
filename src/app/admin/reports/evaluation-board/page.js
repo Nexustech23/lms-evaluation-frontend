@@ -65,15 +65,15 @@ function Board() {
 
   return shell(
     <>
-      <div className="text-white">
+      <div className="rounded-2xl bg-white px-4 py-3 text-gray-900 shadow-lg">
         <nav aria-label="breadcrumb" className="text-sm">
           <Link href={`/admin/reports${scope.query}`} className="underline-offset-2 hover:underline">{t("title")}</Link>
           <span aria-hidden="true"> › </span>
           <span aria-current="page">{t("catalogue.boardName")}</span>
         </nav>
         <h1 className="mt-1 text-2xl font-bold">{t("catalogue.boardName")}</h1>
-        <p className="text-sm text-white/90">{t("catalogue.boardQuestion")}</p>
-        <p className="mt-1 text-sm text-white/90">{date ? t("asOf", { date }) : t("noDate")}</p>
+        <p className="text-sm text-gray-700">{t("catalogue.boardQuestion")}</p>
+        <p className="mt-1 text-sm text-gray-700">{date ? t("asOf", { date }) : t("noDate")}</p>
       </div>
 
       <ScopeBar filters={data.filters} scope={data.scope} programme={scope.programme} batch={scope.batch}

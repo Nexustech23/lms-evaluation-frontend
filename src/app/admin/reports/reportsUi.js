@@ -27,7 +27,7 @@ export function Skeleton({ className = "" }) {
 export function SectionTitle({ id, children, aside }) {
   return (
     <div id={id} className="scroll-mt-24 flex flex-wrap items-baseline justify-between gap-2">
-      <h2 className="text-lg font-bold text-white">{children}</h2>
+      <h2 className="inline-block rounded-lg bg-white px-3 py-1 text-lg font-bold text-gray-900 shadow">{children}</h2>
       {aside}
     </div>
   );

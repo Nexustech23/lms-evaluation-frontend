@@ -131,27 +131,27 @@ function Attainment() {
 
   return shell(
     <>
-      <div className="text-white">
+      <div className="rounded-2xl bg-white px-4 py-3 text-gray-900 shadow-lg">
         <nav aria-label="breadcrumb" className="text-sm">
           <Link href={`/admin/reports${scope.query}`} className="underline-offset-2 hover:underline">{t("title")}</Link>
           <span aria-hidden="true"> › </span>
           <span aria-current="page">{t("catalogue.attainmentName")}</span>
         </nav>
         <h1 className="mt-1 text-2xl font-bold">{t("catalogue.attainmentName")}</h1>
-        <p className="text-sm text-white/90">{a("question")}</p>
+        <p className="text-sm text-gray-700">{a("question")}</p>
       </div>
 
       <ScopeBar filters={data.filters} scope={data.scope} programme={scope.programme} batch={scope.batch}
         semester={scope.semester} update={scope.update} allSemesters />
 
-      <div className="flex flex-wrap items-center justify-end gap-3 text-sm text-white">
+      <div className="flex flex-wrap items-center justify-end gap-3 rounded-2xl bg-white px-3 py-2 text-sm text-gray-900 shadow-lg">
         <span>{a("export.note")}</span>
         <button type="button" onClick={() => download("excel")} disabled={busy !== "" || !computed}
-            className="rounded-lg bg-white px-4 py-2 font-semibold text-gray-900 shadow hover:bg-gray-100 disabled:opacity-60">
+            className="rounded-lg border border-gray-300 bg-white px-4 py-2 font-semibold text-gray-900 shadow hover:bg-gray-100 disabled:opacity-60">
             {busy === "excel" ? a("export.busy") : a("export.button")}
           </button>
           <button type="button" onClick={() => download("pdf")} disabled={busy !== "" || !computed}
-            className="rounded-lg bg-white px-4 py-2 font-semibold text-gray-900 shadow hover:bg-gray-100 disabled:opacity-60">
+            className="rounded-lg border border-gray-300 bg-white px-4 py-2 font-semibold text-gray-900 shadow hover:bg-gray-100 disabled:opacity-60">
             {busy === "pdf" ? t("pdf.busy") : t("pdf.button")}
           </button>
       </div>
@@ -272,7 +272,7 @@ function Attainment() {
           </ul>
         </details>
 
-        <p className="mt-4 text-xs text-white/90">{t("dataCheck.generated", { date })}</p>
+        <p className="mt-4 inline-block rounded-lg bg-white px-3 py-1 text-xs text-gray-800 shadow">{t("dataCheck.generated", { date })}</p>
       </div>
     </>
   );

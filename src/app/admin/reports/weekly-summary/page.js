@@ -98,14 +98,14 @@ function WeeklySummary() {
 
   return shell(
     <>
-      <div className="text-white">
+      <div className="rounded-2xl bg-white px-4 py-3 text-gray-900 shadow-lg">
         <nav aria-label="breadcrumb" className="text-sm">
           <Link href={`/admin/reports${scope.query}`} className="underline-offset-2 hover:underline">{t("title")}</Link>
           <span aria-hidden="true"> › </span>
           <span aria-current="page">{t("catalogue.digestName")}</span>
         </nav>
         <h1 className="mt-1 text-2xl font-bold">{t("catalogue.digestName")}</h1>
-        <p className="text-sm text-white/90">{t("catalogue.digestQuestion")}</p>
+        <p className="text-sm text-gray-700">{t("catalogue.digestQuestion")}</p>
       </div>
 
       <Panel id="switch-title" title={w("switch.title")}>
