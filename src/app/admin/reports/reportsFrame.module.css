@@ -1,0 +1,32 @@
+/* Makes the Reports pages below the overview look like the overview: flat white cards with a thin border on a light page.
+   The pages are written with Tailwind classes; this maps the old look (big radius, shadow, white pills on orange) to the new one
+   in one place, so a page only has to be wrapped in <ReportsFrame>. */
+.crumbs{font-size:13px;color:#46566a}
+.crumbs a{color:#355875;text-decoration:underline;text-underline-offset:3px}
+.crumbs a:focus-visible{outline:3px solid #287ed0;outline-offset:3px}
+.crumbs [aria-current]{font-weight:600;color:#202a3b}
+
+/* the frame's header already carries the breadcrumb, so the page's own one is not repeated */
+.skin :global(nav[aria-label="breadcrumb"]){display:none}
+
+.skin :global(.rounded-2xl){border-radius:8px}
+.skin :global(.shadow-lg){box-shadow:none}
+.skin :global(.bg-white.shadow-lg){border:1px solid #e5e9ef}
+.skin :global(.hover\:shadow-xl:hover){box-shadow:0 3px 12px #24354b14;border-color:#c9d4df}
+
+/* white pills that labelled sections on the orange page become plain headings */
+.skin :global(.inline-block.rounded-lg.bg-white){background:none;box-shadow:none;padding-left:0;padding-right:0;color:#202a3b}
+
+/* focus ring on controls that used to sit on orange */
+.skin :global(.focus-visible\:outline-white:focus-visible){outline-color:#287ed0}
+
+/* loading boxes */
+.skin :global(.animate-pulse){background:#e6ebf1}
+
+.skin h1{font-size:22px;letter-spacing:-.4px}
+
+/* the overview lets any text break anywhere; in a table that splits words ("Valu-e"), so tables break only between words and scroll sideways if needed */
+.skin table{overflow-wrap:normal;word-break:normal}
+.skin td,.skin th{overflow-wrap:normal}
+/* the "Showing ..." line under the filters needs a little air when the filters sit inside a card */
+.skin [class*="overview_metadata"]{margin-top:6px}

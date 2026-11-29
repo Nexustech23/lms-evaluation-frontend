@@ -659,6 +659,31 @@
     "currentLanguage": "वर्तमान भाषा"
   },
   "reports": {
+    "executive": {
+      "vsSemester": "vs Semester {n}",
+      "vsPrevious": "vs previous semester",
+      "ppWords": "{value} percentage points",
+      "deltaUp": "Up {value}, {where}",
+      "deltaDown": "Down {value}, {where}",
+      "deltaSame": "No change, {where}",
+      "title": "शैक्षणिक प्रदर्शन",
+      "workspace": "संस्थान कार्यक्षेत्र",
+      "refresh": "रीफ़्रेश करें",
+      "filters": "रिपोर्ट फ़िल्टर",
+      "publishedResults": "प्रकाशित परिणामों के आधार पर",
+      "evaluationComplete": "मूल्यांकन पूर्ण",
+      "semesterPerformance": "सेमेस्टर प्रदर्शन",
+      "trend": "रुझान",
+      "subjectPerformance": "विषय प्रदर्शन",
+      "lowestFirst": "उत्तीर्ण प्रतिशत · न्यूनतम पहले",
+      "loadingSubjects": "विषय प्रदर्शन लोड हो रहा है…",
+      "subjectsError": "विषय प्रदर्शन लोड नहीं हो सका।",
+      "subjectTarget": "बिंदीदार रेखा और एम्बर रंग रिपोर्ट के {value}% उत्तीर्ण लक्ष्य को दर्शाते हैं।",
+      "gradeShare": "ग्रेड वाले विषय परिणामों का हिस्सा (%)",
+      "attentionNote": "कार्रवाई के लिए संबंधित रिपोर्ट खोलें",
+      "noActions": "इस चयन के लिए कार्रवाई का डेटा उपलब्ध नहीं है।",
+      "explore": "रिपोर्ट देखें"
+    },
     "title": "रिपोर्ट",
     "asOf": "{date} तक",
     "noDate": "डेटा की तारीख उपलब्ध नहीं",
@@ -707,7 +732,8 @@
     "reason": {
       "no_results": "अभी कोई परिणाम नहीं",
       "no_answers": "अभी कोई उत्तर पुस्तिका नहीं",
-      "nothing_to_check": "अभी जाँचने के लिए कुछ नहीं"
+      "nothing_to_check": "अभी जाँचने के लिए कुछ नहीं",
+      "small_group": "Fewer than 10 students: not shown"
     },
     "chart": {
       "passTrend": "सेमेस्टर के अनुसार उत्तीर्ण %",
@@ -723,7 +749,8 @@
       "appeared": "उपस्थित",
       "grade": "ग्रेड",
       "students": "छात्र",
-      "share": "हिस्सा"
+      "share": "हिस्सा",
+      "hiddenSemesters": "Left off the line: semester {list} (fewer than 10 students)"
     },
     "attention": {
       "view": "देखें",
@@ -748,7 +775,9 @@
       "loading": "सारांश लोड हो रहा है...",
       "error": "सारांश लोड नहीं हो सका।",
       "retry": "पुनः प्रयास करें",
-      "collegeOnly": "रिपोर्ट केवल कॉलेजों के लिए उपलब्ध हैं।"
+      "collegeOnly": "रिपोर्ट केवल कॉलेजों के लिए उपलब्ध हैं।",
+      "lowNumber": "Low number (10 to 39 students)",
+      "helpLabel": "What does {label} mean?"
     },
     "catalogue": {
       "title": "रिपोर्ट सूची",
@@ -766,7 +795,207 @@
       "statusFollow": "{n} पर ध्यान देना है",
       "attainmentName": "CO / PO उपलब्धि",
       "attainmentQuestion": "क्या कोर्स आउटकम और प्रोग्राम आउटकम पूरे हो रहे हैं?",
+      "boardName": "Evaluation Board",
+      "boardQuestion": "Where are the answer sheets stuck, and for how long?",
+      "packsName": "Evidence Packs",
+      "packsQuestion": "Which frozen, dated reports have we issued, and are they still current?",
+      "scorecardName": "Committee Scorecard",
+      "scorecardQuestion": "How are we doing against our targets, and how much data stands behind each number?",
+      "digestName": "Weekly Summary Email",
+      "digestQuestion": "What would the weekly email say, and is it switched on?",
       "statusCompute": "खोलने पर निकाला जाता है"
+    },
+    "digest": {
+      "switch": {
+        "title": "Weekly summary email",
+        "on": "The weekly summary is switched on for your institute.",
+        "off": "The weekly summary is switched off. Nothing will be sent.",
+        "turnOn": "Turn on",
+        "turnOff": "Turn off",
+        "saving": "Saving...",
+        "failed": "The setting could not be saved."
+      },
+      "delivery": {
+        "configured": "Email delivery is set up on the server.",
+        "notConfigured": "Email delivery is not set up on the server yet, so nothing will be sent even if you turn this on. You can still see exactly what the email would say below."
+      },
+      "preview": {
+        "title": "What the email would say now",
+        "intro": "This is the email as it would be sent now, to {to}. Nothing is sent by looking at it.",
+        "subject": "Subject",
+        "note": "The numbers use the same rules as the Reports pages: a rate from fewer than 10 students is not shown, and no student is named."
+      },
+      "recent": {
+        "title": "The last few weeks",
+        "none": "No summary has been sent yet.",
+        "week": "Week",
+        "status": "What happened",
+        "at": "When",
+        "s": {
+          "sent": "Sent",
+          "sending": "Sending",
+          "failed": "Failed, will be tried again",
+          "not_configured": "Not sent: email delivery is not set up"
+        }
+      },
+      "definitions": {
+        "title": "About the weekly summary",
+        "what": "One short email a week with a few numbers, up to three things that need attention, and a link to Reports.",
+        "names": "It never names a student or a faculty member. When nothing needs attention it says so, with the time.",
+        "weekly": "At most one email per week to each recipient, even if the sending task runs more than once.",
+        "stop": "Every email has a link to stop it. You can also turn it off here."
+      }
+    },
+    "scorecard": {
+      "changed": "What changed",
+      "measures": "The measures",
+      "gaps": "Data gaps",
+      "issueAsPack": "Issue as an evidence pack",
+      "atLeast": "at least",
+      "atMost": "at most",
+      "targetNotSet": "Target not set",
+      "col": {
+        "measure": "Measure",
+        "value": "Value",
+        "basis": "Based on",
+        "target": "Target",
+        "status": "Status"
+      },
+      "change": {
+        "clear_rise": "Clear rise",
+        "clear_fall": "Clear fall",
+        "no_clear_change": "No clear change",
+        "points": "points",
+        "now": "now {a} of {b}",
+        "before": "before {a} of {b}"
+      },
+      "symbols": "Status symbols: (+) on target, (-) below target, (~) provisional, (?) not enough data, (.) target not set.",
+      "targets": {
+        "title": "Targets",
+        "intro": "A target is whatever your institute decides. None is filled in for you; until you set one the scorecard shows the value and 'Target not set'. Changing a target keeps the old one in the history.",
+        "atLeast": "Good when at least this",
+        "atMost": "Good when at most this",
+        "none": "No target set yet.",
+        "current": "Now {value}%, set by {by} on {date}; review by {review}.",
+        "reviewDue": "Review is due.",
+        "valueLabel": "Target (%)",
+        "reviewLabel": "Review by",
+        "save": "Save target",
+        "busy": "Saving...",
+        "saved": "Target saved.",
+        "failed": "The target could not be saved."
+      },
+      "definitions": {
+        "title": "How this scorecard is worked out",
+        "targets": "A status of On target or Below target appears only when the institute has set a target and all the data is in.",
+        "readiness": "A measure built from part of the data says so (Provisional) and gets no status; with less than half the data it is Not enough data.",
+        "change": "A change from the last semester is called clear only when both groups have 10 or more students and the 95% range of the difference excludes zero. Otherwise it is No clear change."
+      }
+    },
+    "packs": {
+      "reports": {
+        "result-analysis": "Result Analysis",
+        "attainment": "CO / PO Attainment",
+        "data-check": "Data Check",
+        "scorecard": "Committee Scorecard"
+      },
+      "change": {
+        "initial": "First issue for this scope",
+        "scheduled_revision": "Planned revision (for example, late marks added)",
+        "correction_of_error": "Correction of an error"
+      },
+      "issue": {
+        "title": "Issue a new evidence pack",
+        "intro": "Choose what to freeze and for which programme, batch and semester. The numbers are worked out once and stored; the PDF and Excel are made from that stored copy, never from live data.",
+        "report": "Report",
+        "change": "Type of issue",
+        "reason": "Reason",
+        "required": "required for a revision or correction",
+        "reasonHint": "For example: two answer sheets were re-evaluated after the first issue",
+        "button": "Issue evidence pack",
+        "busy": "Issuing...",
+        "warning": "An issued pack can never be changed or deleted. A correction is issued as a new version.",
+        "failed": "The pack could not be issued.",
+        "done": "Issued {ref}, version {version}."
+      },
+      "list": {
+        "title": "Issued packs",
+        "empty": "No evidence pack has been issued yet.",
+        "pdf": "Download PDF",
+        "excel": "Download Excel",
+        "busy": "Preparing...",
+        "downloadFailed": "The file could not be downloaded.",
+        "fingerprints": "Fingerprints",
+        "replaces": "Replaces {ref}"
+      },
+      "col": {
+        "report": "Report",
+        "scope": "Scope",
+        "version": "Version",
+        "status": "Status",
+        "issued": "Issued",
+        "asOf": "Data as of",
+        "ref": "Reference and code",
+        "files": "Files"
+      },
+      "status": {
+        "current": "Current",
+        "superseded": "Superseded by {ref}"
+      },
+      "fp": {
+        "result": "Result (SHA-256)",
+        "pdf": "PDF file (SHA-256)",
+        "xlsx": "Excel file (SHA-256)"
+      },
+      "verify": {
+        "title": "Check a pack",
+        "intro": "Enter the verification code printed on the pack's cover page to see what it is, whether it is still the current version, and its fingerprints.",
+        "code": "Verification code",
+        "button": "Check",
+        "notFound": "No evidence pack has this code.",
+        "failed": "The code could not be checked.",
+        "version": "version {n}",
+        "howTo": "To check a file you hold, compute its SHA-256 (in Windows: certutil -hashfile <file> SHA256) and compare it with the fingerprint above."
+      },
+      "definitions": {
+        "title": "What an evidence pack is",
+        "frozen": "A pack is a report frozen at one moment. Later changes to marks do not change it.",
+        "versions": "A correction is a new version that names the one it replaces. Old versions stay and are marked Superseded.",
+        "aggregate": "A pack holds counts, averages and percentages only. No student is named, and the Backlog report cannot be issued as a pack.",
+        "sign": "The pack has a blank block for hand signatures. The signing is done by people and is not part of the software.",
+        "fingerprint": "A fingerprint (SHA-256) changes if even one letter of the file changes, so it shows the file is the one that was issued."
+      }
+    },
+    "board": {
+      "noSheets": "No answer sheets yet",
+      "tile": {
+        "total": "Answer sheets",
+        "open": "Still need work",
+        "done": "Evaluated and final"
+      },
+      "stages": "Where the answer sheets are",
+      "courses": "Courses with open sheets",
+      "days": "{n, plural, one {# day} other {# days}}",
+      "ageUnknown": "{n} with no time on record",
+      "approx": "Ageing is approximate: a re-grade resets the evaluated time. The day limits are a starting point, not a standard.",
+      "truncated": "Showing the first {shown} of {total}.",
+      "col": {
+        "stage": "Stage",
+        "sheets": "Sheets",
+        "share": "Share",
+        "oldest": "Longest wait",
+        "owner": "Who acts",
+        "course": "Course",
+        "uploaded": "Not yet evaluated",
+        "waiting": "Waiting for review"
+      },
+      "definitions": {
+        "title": "What this board shows",
+        "stages": "Each answer sheet is in one stage: uploaded and not yet evaluated, evaluated and waiting for faculty review, evaluated with marks final, or reviewed by faculty.",
+        "ageing": "Only the two open stages are aged. Days are whole days since the sheet was evaluated (waiting for review) or uploaded (not yet evaluated).",
+        "limits": "The day groups (0-2, 3-7, 8 or more) are a starting point. They will be set from how long sheets really take once enough have finished.",
+        "names": "No student and no faculty member is named or ranked. The person who acts is shown as a role."
+      }
     },
     "dataCheck": {
       "question": "क्या डेटा तैयार है? कौन से कोर्स, परीक्षाएँ और परिणाम अधूरे हैं?",
@@ -845,7 +1074,22 @@
         "target": "लक्ष्य {value}%",
         "students": "छात्र",
         "passPercent": "उत्तीर्ण %",
-        "band": "CGPA श्रेणी"
+        "band": "CGPA श्रेणी",
+        "failCount": "Failing results by subject",
+        "failCountNote": "Number of students with a failing grade; subjects from fewer than 10 students are not shown",
+        "failed": "Failed",
+        "hiddenSubjects": "{n} subjects with fewer than 10 students are not shown",
+        "marks": "Marks distribution",
+        "marksNote": "Subject results in 5-mark ranges, split by passing and failing grade",
+        "markRange": "Marks",
+        "passing": "Passing grade",
+        "failing": "Failing grade",
+        "heatmap": "Pass % by subject and semester",
+        "heatmapNote": "Each cell shows the pass %, with the number of students under it. A darker red means a lower pass %. '<10' means fewer than 10 students, so nothing is shown. A dash means the subject was not taken that semester.",
+        "gradeMix": "Grade mix by subject",
+        "gradeMixNote": "Share of each grade within a subject; subjects from fewer than 10 students are not shown",
+        "gradeShare": "Share of grades",
+        "students": "students"
       },
       "col": {
         "programme": "प्रोग्राम",
@@ -863,7 +1107,12 @@
       "note": {
         "small": "छोटा समूह ({n} छात्रों से कम): प्रतिशत को सावधानी से पढ़ें।",
         "smallShort": "छोटा समूह",
-        "belowTarget": "लक्ष्य से कम"
+        "belowTarget": "लक्ष्य से कम",
+        "lowNumber": "low number",
+        "hidden": "hidden",
+        "lowNumberExplain": "Low number (10 to 39 students): one student can move the percentage a lot.",
+        "hiddenExplain": "\"<10\" means fewer than 10 students, so no percentage or count is shown. \"hidden\" protects a smaller group next to it.",
+        "hiddenScope": "Fewer than 10 students are in this selection, so no percentage, average or count is shown."
       },
       "empty": "इस चयन के लिए अभी कोई परिणाम नहीं।",
       "export": {
@@ -949,6 +1198,15 @@
     },
     "attainment": {
       "question": "क्या कोर्स आउटकम और प्रोग्राम आउटकम पूरे हो रहे हैं?",
+      "chart": {
+        "title": "Programme outcome attainment",
+        "note": "All courses worked out, one bar per programme outcome",
+        "target": "Target {value}%",
+        "noTarget": "No target set",
+        "po": "Programme outcome",
+        "percent": "Attained %",
+        "belowTarget": "below target"
+      },
       "tooMany": "इस दायरे में {n} कोर्स हैं, जो एक बार में निकाले जा सकने वाले {limit} से ज़्यादा हैं। कोई प्रोग्राम, बैच या सेमेस्टर चुनें।",
       "empty": "इस दायरे के किसी कोर्स में निकालने लायक उत्तर पुस्तिकाएँ नहीं हैं।",
       "semesterAll": "सभी सेमेस्टर",

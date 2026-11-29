@@ -108,6 +108,7 @@ export function SidebarDemo({ children }) {
   return (
     <div
       className="flex flex-col md:flex-row w-full h-screen overflow-hidden"
+      data-reports-overview={pathname?.startsWith("/admin/reports") ? "true" : undefined}
       style={{ backgroundColor: withAlpha(color, 0.12) }}
     >
       {!isExamPage && (

@@ -10,8 +10,9 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { AuthContext } from "@/app/AuthContext";
 import { COLLEGE, instituteTypeOf } from "@/institute/instituteKind";
-import Navbar from "@/components/ui/Navbar";
-import { Skeleton, Tile } from "../reportsUi";
+import { Bar, BarChart, CartesianGrid, Cell, LabelList, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import ReportsFrame from "../reportsFrame";
+import { ANCHOR, ChartCard, FAIL, Skeleton, Tile } from "../reportsUi";
 import { ScopeBar, scopeParams, useDownload, useReportData, useScope } from "../scope";
 
 const dash = (value) => (value === null || value === undefined || value === "" ? "-" : value);
@@ -24,7 +25,7 @@ function Panel({ title, note, children }) {
     <section className="rounded-2xl bg-white p-4 shadow-lg">
       <h2 className="text-base font-semibold text-gray-900">{title}</h2>
       {note && <p className="mt-1 text-xs text-gray-500">{note}</p>}
-      <div className="mt-3 overflow-x-auto">{children}</div>
+      <div className="mt-3 overflow-x-auto" tabIndex={0} role="region" aria-label={title}>{children}</div>
     </section>
   );
 }
@@ -84,10 +85,7 @@ function Attainment() {
   const download = (kind) => run(kind, `/api/reports/attainment/${kind === "pdf" ? "pdf" : "export"}`, scopeParams(scope), kind === "pdf" ? "co-po-attainment.pdf" : "co-po-attainment.xlsx");
 
   const shell = (children) => (
-    <div className="min-h-screen" style={{ backgroundColor: user?.color || "#ff7f10" }}>
-      <Navbar title={t("catalogue.attainmentName")} />
-      <div className="mx-auto max-w-7xl space-y-5 p-4 sm:p-6">{children}</div>
-    </div>
+    <ReportsFrame title={t("catalogue.attainmentName")}>{children}</ReportsFrame>
   );
   const message = (text, withRetry) => (
     <div className="rounded-2xl bg-white p-8 text-center shadow-lg">
@@ -122,30 +120,35 @@ function Attainment() {
   const leftOut = (counts.no_data || 0) + (counts.pending_review || 0) + (counts.no_targets || 0);
   const computed = !data.too_many && counts.computed > 0;
   const fixNote = (status) => (status === "ok" ? null : a(`fix.${status}`));
+  // One bar per programme outcome across every course worked out. The target line is the institute's own target for programme
+  // outcome attainment; with none set there is no line and no gap is claimed. A bar below the target is also said in words.
+  const poTarget = data.po_target ?? null;
+  const poBars = data.po_codes.filter((po) => overall?.po?.[po]).map((po) => ({ po, percent: overall.po[po].percent }));
+  const below = (value) => poTarget !== null && value < poTarget;
 
   return shell(
     <>
-      <div className="text-white">
+      <div className="rounded-2xl bg-white px-4 py-3 text-gray-900 shadow-lg">
         <nav aria-label="breadcrumb" className="text-sm">
           <Link href={`/admin/reports${scope.query}`} className="underline-offset-2 hover:underline">{t("title")}</Link>
           <span aria-hidden="true"> › </span>
           <span aria-current="page">{t("catalogue.attainmentName")}</span>
         </nav>
         <h1 className="mt-1 text-2xl font-bold">{t("catalogue.attainmentName")}</h1>
-        <p className="text-sm text-white/90">{a("question")}</p>
+        <p className="text-sm text-gray-700">{a("question")}</p>
       </div>
 
       <ScopeBar filters={data.filters} scope={data.scope} programme={scope.programme} batch={scope.batch}
         semester={scope.semester} update={scope.update} allSemesters />
 
-      <div className="flex flex-wrap items-center justify-end gap-3 text-sm text-white">
+      <div className="flex flex-wrap items-center justify-end gap-3 rounded-2xl bg-white px-3 py-2 text-sm text-gray-900 shadow-lg">
         <span>{a("export.note")}</span>
         <button type="button" onClick={() => download("excel")} disabled={busy !== "" || !computed}
-            className="rounded-lg bg-white px-4 py-2 font-semibold text-gray-900 shadow hover:bg-gray-100 disabled:opacity-60">
+            className="rounded-lg border border-gray-300 bg-white px-4 py-2 font-semibold text-gray-900 shadow hover:bg-gray-100 disabled:opacity-60">
             {busy === "excel" ? a("export.busy") : a("export.button")}
           </button>
           <button type="button" onClick={() => download("pdf")} disabled={busy !== "" || !computed}
-            className="rounded-lg bg-white px-4 py-2 font-semibold text-gray-900 shadow hover:bg-gray-100 disabled:opacity-60">
+            className="rounded-lg border border-gray-300 bg-white px-4 py-2 font-semibold text-gray-900 shadow hover:bg-gray-100 disabled:opacity-60">
             {busy === "pdf" ? t("pdf.busy") : t("pdf.button")}
           </button>
       </div>
@@ -170,8 +173,10 @@ function Attainment() {
               <Tile label={a("summary.computed")} value={counts.in_scope ? nf.format(counts.computed) : null} reason={a("empty")}
                 lines={[a("summary.ofN", { n: nf.format(counts.in_scope) }), a("summary.withPo", { n: nf.format(counts.with_po) })]} />
               <Tile label={a("summary.cos")} value={overall && overall.co_total ? `${nf.format(Math.round((overall.co_attained / overall.co_total) * 100))}%` : null}
-                reason={a("empty")} lines={overall && overall.co_total ? [a("summary.coLine", { attained: nf.format(overall.co_attained), total: nf.format(overall.co_total) })] : []} />
+                reason={a("empty")} lines={overall && overall.co_total ? [a("summary.coLine", { attained: nf.format(overall.co_attained), total: nf.format(overall.co_total) })] : []}
+                help={a("definitions.co")} helpLabel={t("state.helpLabel", { label: a("summary.cos") })} />
               <Tile label={a("summary.leftOut")} value={counts.in_scope ? nf.format(leftOut) : null}
+                help={a("definitions.left")} helpLabel={t("state.helpLabel", { label: a("summary.leftOut") })}
                 lines={counts.no_matrix ? [`${a("status.no_matrix")}: ${nf.format(counts.no_matrix)}`] : []} />
             </div>
 
@@ -180,6 +185,28 @@ function Attainment() {
             ) : null}
 
             <div className="mt-4 space-y-4">
+              {poBars.length > 0 && (
+                <ChartCard title={a("chart.title")}
+                  note={`${a("chart.note")} · ${poTarget === null ? a("chart.noTarget") : a("chart.target", { value: nf.format(poTarget) })}`}
+                  finding={data.findings?.po} height={Math.max(220, poBars.length * 34 + 40)}
+                  viewLabel={t("chart.viewData")} hideLabel={t("chart.hideData")}
+                  columns={[a("chart.po"), a("chart.percent")]}
+                  rows={poBars.map((b) => [b.po, `${nf.format(b.percent)}%${below(b.percent) ? ` (${a("chart.belowTarget")})` : ""}`])}>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={poBars} layout="vertical" margin={{ top: 4, right: 40, bottom: 4, left: 8 }}>
+                      <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#e5e7eb" />
+                      <XAxis type="number" domain={[0, 100]} tickFormatter={(v) => `${v}%`} tick={{ fontSize: 12 }} />
+                      <YAxis type="category" dataKey="po" width={56} tick={{ fontSize: 12 }} />
+                      <Tooltip formatter={(v) => [`${nf.format(v)}%`, a("chart.percent")]} />
+                      {poTarget !== null && <ReferenceLine x={poTarget} stroke="#6b7280" strokeDasharray="4 4" />}
+                      <Bar dataKey="percent" isAnimationActive={false} minPointSize={2}>
+                        {poBars.map((b) => <Cell key={b.po} fill={below(b.percent) ? FAIL : ANCHOR} />)}
+                        <LabelList dataKey="percent" position="right" formatter={(v) => `${nf.format(v)}%`} fontSize={12} />
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                </ChartCard>
+              )}
               {data.programmes.length > 0 && (
                 <Panel title={a("section.programmes")} note={a("heat.note")}>
                   <PoTable firstColumn={a("col.programme")} groups={data.programmes} poCodes={data.po_codes} t={a} nf={nf} />
@@ -242,7 +269,7 @@ function Attainment() {
           </ul>
         </details>
 
-        <p className="mt-4 text-xs text-white/90">{t("dataCheck.generated", { date })}</p>
+        <p className="mt-4 inline-block rounded-lg bg-white px-3 py-1 text-xs text-gray-800 shadow">{t("dataCheck.generated", { date })}</p>
       </div>
     </>
   );
