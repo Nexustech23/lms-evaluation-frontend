@@ -174,3 +174,16 @@ test("no change, a low-number group and an unfair comparison stay neutral or sil
   assert.doesNotMatch(html, /class="delta /);
   assert.deepEqual({ ...ui.deltaBadge(tile(5, 10, { previous: 7 }), { higherIsBetter: false }) }, { diff: -2, direction: "down", tone: "good" });
 });
+
+test("backlog change is red when more students have a backlog, green when fewer, and absent without a previous figure", () => {
+  const data = fixture();
+  data.tiles.backlogs = tile(58, 500, { papers: 73, previous: 50 });
+  let html = render(data);
+  assert.match(html, /class="delta delta_bad"[^>]*>[^]*?\+8</);
+  assert.match(html, /Up 8, vs Semester 5/);
+  data.tiles.backlogs = tile(40, 500, { papers: 60, previous: 50 });
+  html = render(data);
+  assert.match(html, /class="delta delta_good"[^>]*>[^]*?-10</);
+  data.tiles.backlogs = tile(40, 500, { papers: 60, previous: null });
+  assert.equal((render(data).match(/class="delta /g) || []).length, 2);   // only pass % and CGPA
+});

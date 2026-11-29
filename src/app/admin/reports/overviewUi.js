@@ -142,8 +142,8 @@ export function ReportsDashboard({ data, analysis, requestedScope, analysisLoadi
   const reason = (tile) => tile.reason ? t(`reason.${tile.reason}`) : null;
   const flag = (tile) => tile.state === "low_n" ? t("state.lowNumber") : null;
   const where = present(scope.semester) && scope.semester > 1 ? t("executive.vsSemester", { n: scope.semester - 1 }) : t("executive.vsPrevious");
-  const delta = (tile, percent = false) => {
-    const badge = deltaBadge(tile);
+  const delta = (tile, percent = false, higherIsBetter = true) => {
+    const badge = deltaBadge(tile, { higherIsBetter });
     if (!badge) return null;
     const size = nf.format(Math.abs(badge.diff));
     const sign = badge.direction === "up" ? "+" : badge.direction === "down" ? "-" : "";
@@ -184,6 +184,7 @@ export function ReportsDashboard({ data, analysis, requestedScope, analysisLoadi
         context={present(tiles.average_cgpa.value) ? t("executive.publishedResults") : reason(tiles.average_cgpa)} note={flag(tiles.average_cgpa)} />
       <Metric label={data.labels?.backlog || t("tile.backlogs")} value={present(tiles.backlogs.value) ? num(tiles.backlogs.value) : null}
         href={reportHref("backlog-at-risk", query, "segment=backlog")}
+        delta={delta(tiles.backlogs, false, false)}
         context={present(tiles.backlogs.value) ? t("sub.backlogs", { papers: num(tiles.backlogs.papers) }) : reason(tiles.backlogs)} note={flag(tiles.backlogs)} />
       <Metric label={t("executive.evaluationComplete")} value={pct(completion)} href={reportHref("board", query)} progress={completion}
         context={present(completion) ? t("sub.evaluation", { done: num(evaluation.value), total: num(evaluation.of) }) : reason(evaluation)} />
