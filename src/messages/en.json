@@ -670,6 +670,27 @@
     "currentLanguage": "Current Language"
   },
   "reports": {
+    "executive": {
+      "title": "Academic performance",
+      "workspace": "Institute workspace",
+      "refresh": "Refresh",
+      "filters": "Report filters",
+      "publishedResults": "Across published results",
+      "evaluationComplete": "Evaluation completed",
+      "passChange": "{value} pp vs previous semester",
+      "cgpaChange": "{value} vs previous semester",
+      "semesterPerformance": "Semester performance",
+      "trend": "Trend",
+      "subjectPerformance": "Subject performance",
+      "lowestFirst": "Pass percentage · lowest first",
+      "loadingSubjects": "Loading subject performance…",
+      "subjectsError": "Subject performance could not be loaded.",
+      "subjectTarget": "Dashed line and amber bars use the report's {value}% pass target.",
+      "gradeShare": "Share of graded subject results (%)",
+      "attentionNote": "Open the relevant report to take action",
+      "noActions": "No action data is available for this selection.",
+      "explore": "Explore reports"
+    },
     "title": "Reports",
     "hub": {
       "summary": "In short",
