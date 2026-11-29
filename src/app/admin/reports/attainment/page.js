@@ -10,8 +10,8 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { AuthContext } from "@/app/AuthContext";
 import { COLLEGE, instituteTypeOf } from "@/institute/instituteKind";
-import Navbar from "@/components/ui/Navbar";
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import ReportsFrame from "../reportsFrame";
 import { ANCHOR, ChartCard, FAIL, Skeleton, Tile } from "../reportsUi";
 import { ScopeBar, scopeParams, useDownload, useReportData, useScope } from "../scope";
 
@@ -85,10 +85,7 @@ function Attainment() {
   const download = (kind) => run(kind, `/api/reports/attainment/${kind === "pdf" ? "pdf" : "export"}`, scopeParams(scope), kind === "pdf" ? "co-po-attainment.pdf" : "co-po-attainment.xlsx");
 
   const shell = (children) => (
-    <div className="min-h-screen" style={{ backgroundColor: user?.color || "#ff7f10" }}>
-      <Navbar title={t("catalogue.attainmentName")} />
-      <div className="mx-auto max-w-7xl space-y-5 p-4 sm:p-6">{children}</div>
-    </div>
+    <ReportsFrame title={t("catalogue.attainmentName")}>{children}</ReportsFrame>
   );
   const message = (text, withRetry) => (
     <div className="rounded-2xl bg-white p-8 text-center shadow-lg">

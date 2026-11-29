@@ -10,7 +10,7 @@ import { FaCheckCircle } from "react-icons/fa";
 
 import { AuthContext } from "@/app/AuthContext";
 import { COLLEGE, instituteTypeOf } from "@/institute/instituteKind";
-import Navbar from "@/components/ui/Navbar";
+import ReportsFrame from "../reportsFrame";
 import { Skeleton, Tile } from "../reportsUi";
 import { ScopeBar, scopeParams, useDownload, useReportData, useScope } from "../scope";
 
@@ -85,10 +85,7 @@ function DataCheck() {
   const { busy, failed: pdfFailed, run } = useDownload();
 
   const shell = (children) => (
-    <div className="min-h-screen" style={{ backgroundColor: user?.color || "#ff7f10" }}>
-      <Navbar title={t("catalogue.dataCheckName")} />
-      <div className="mx-auto max-w-7xl space-y-5 p-4 sm:p-6">{children}</div>
-    </div>
+    <ReportsFrame title={t("catalogue.dataCheckName")}>{children}</ReportsFrame>
   );
   const message = (text, withRetry) => (
     <div className="rounded-2xl bg-white p-8 text-center shadow-lg">

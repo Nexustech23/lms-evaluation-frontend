@@ -12,7 +12,7 @@ import { FaLock } from "react-icons/fa";
 
 import { AuthContext } from "@/app/AuthContext";
 import { COLLEGE, instituteTypeOf } from "@/institute/instituteKind";
-import Navbar from "@/components/ui/Navbar";
+import ReportsFrame from "../reportsFrame";
 import { Skeleton, Tile } from "../reportsUi";
 import { ScopeBar, useReportData, useScope } from "../scope";
 
@@ -114,10 +114,7 @@ function BacklogAtRisk() {
   const label = data?.labels?.backlog || "Backlog";
   const title = b("title", { label });
   const shell = (children) => (
-    <div className="min-h-screen" style={{ backgroundColor: user?.color || "#ff7f10" }}>
-      <Navbar title={title} />
-      <div className="mx-auto max-w-7xl space-y-5 p-4 sm:p-6">{children}</div>
-    </div>
+    <ReportsFrame title={title}>{children}</ReportsFrame>
   );
   const message = (text, withRetry) => (
     <div className="rounded-2xl bg-white p-8 text-center shadow-lg">
@@ -180,8 +177,8 @@ function BacklogAtRisk() {
         <nav aria-label={b("listTitle")} className="flex flex-wrap gap-2">
           {SEGMENTS.map(([value, key]) => (
             <button key={key} type="button" onClick={() => scope.update({ segment: value })} aria-current={segment === value ? "true" : undefined}
-              className={`rounded-full px-4 py-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
-                segment === value ? "bg-white text-gray-900 shadow" : "bg-white/55 text-gray-900 hover:bg-white/75"
+              className={`rounded-full px-4 py-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 ${
+                segment === value ? "border border-gray-300 bg-white text-gray-900 shadow-sm" : "border border-transparent bg-transparent text-gray-800 hover:bg-gray-100"
               }`}>
               {segmentLabel(key)}
             </button>

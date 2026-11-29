@@ -8,8 +8,7 @@ import axios from "axios";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 
-const selectClass =
-  "w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700";
+import styles from "./overview.module.css";
 
 export function scopeQuery({ programme, batch, semester }) {
   const params = new URLSearchParams();
@@ -118,78 +117,65 @@ export function ScopeBar({ filters, scope, programme, batch, semester, update, c
   const batchesForProgramme = filters.batches.filter((b) => !programme || b.programme_id === programme);
   const programmeName = filters.programmes.find((p) => p.id === programme)?.name;
   const batchName = filters.batches.find((b) => b.id === batch)?.name;
+  const scopeText = t("scope", {
+    semester: scope.semester ? `${t("filters.semester")} ${scope.semester}` : allSemesters ? t("attainment.semesterAll") : "-",
+    programme: programmeName || t("filters.all"),
+    batch: batchName || t("filters.all"),
+  });
   return (
-    <section className="rounded-2xl bg-white p-4 shadow-lg" aria-label={t("overview")}>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <label className="text-sm font-medium text-gray-700">
-          {t("filters.programme")}
-          <select
-            className={`${selectClass} mt-1`}
-            value={programme}
-            onChange={(e) => {
-              const next = e.target.value;
-              const keep = filters.batches.some((b) => b.id === batch && (!next || b.programme_id === next));
-              update({ programme: next, batch: keep ? batch : "" });
-            }}
-          >
-            <option value="">{t("filters.all")}</option>
-            {filters.programmes.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
+    <>
+      <section className={styles.filterBar} aria-label={t("overview")}>
+        <div className={styles.filterFields}>
+          <label>
+            {t("filters.programme")}
+            <select
+              value={programme}
+              onChange={(e) => {
+                const next = e.target.value;
+                const keep = filters.batches.some((b) => b.id === batch && (!next || b.programme_id === next));
+                update({ programme: next, batch: keep ? batch : "" });
+              }}
+            >
+              <option value="">{t("filters.all")}</option>
+              {filters.programmes.map((p) => (
+                <option key={p.id} value={p.id}>{p.name}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {t("filters.batch")}
+            <select value={batch} onChange={(e) => update({ batch: e.target.value })}>
+              <option value="">{t("filters.all")}</option>
+              {batchesForProgramme.map((b) => (
+                <option key={b.id} value={b.id}>{b.name}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {t("filters.semester")}
+            <select value={semester} onChange={(e) => update({ semester: e.target.value })}>
+              <option value="">
+                {allSemesters
+                  ? t("attainment.semesterAll")
+                  : scope.semester
+                    ? `${t("filters.semester")} ${scope.semester} (${t("filters.latest")})`
+                    : t("filters.latest")}
               </option>
-            ))}
-          </select>
-        </label>
-        <label className="text-sm font-medium text-gray-700">
-          {t("filters.batch")}
-          <select className={`${selectClass} mt-1`} value={batch} onChange={(e) => update({ batch: e.target.value })}>
-            <option value="">{t("filters.all")}</option>
-            {batchesForProgramme.map((b) => (
-              <option key={b.id} value={b.id}>
-                {b.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="text-sm font-medium text-gray-700">
-          {t("filters.semester")}
-          <select className={`${selectClass} mt-1`} value={semester} onChange={(e) => update({ semester: e.target.value })}>
-            <option value="">
-              {allSemesters
-                ? t("attainment.semesterAll")
-                : scope.semester
-                  ? `${t("filters.semester")} ${scope.semester} (${t("filters.latest")})`
-                  : t("filters.latest")}
-            </option>
-            {filters.semesters.map((n) => (
-              <option key={n} value={n}>{`${t("filters.semester")} ${n}`}</option>
-            ))}
-          </select>
-        </label>
-      </div>
-      <div
-        className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm text-gray-700"
-        role="status"
-        aria-live="polite"
-      >
-        <p>
-          {t("scope", {
-            semester: scope.semester ? `${t("filters.semester")} ${scope.semester}` : allSemesters ? t("attainment.semesterAll") : "-",
-            programme: programmeName || t("filters.all"),
-            batch: batchName || t("filters.all"),
-          })}
-          {coverage ? ` · ${coverage}` : ""}
-        </p>
+              {filters.semesters.map((n) => (
+                <option key={n} value={n}>{`${t("filters.semester")} ${n}`}</option>
+              ))}
+            </select>
+          </label>
+        </div>
         {(programme || batch || semester) && (
-          <button
-            type="button"
-            onClick={() => update({ programme: "", batch: "", semester: "" })}
-            className="rounded px-1 font-medium text-blue-700 underline-offset-2 hover:underline"
-          >
+          <button type="button" onClick={() => update({ programme: "", batch: "", semester: "" })} className={styles.reset}>
             {t("filters.reset")}
           </button>
         )}
+      </section>
+      <div className={styles.metadata} role="status" aria-live="polite">
+        <span>{scopeText}{coverage ? ` \u00b7 ${coverage}` : ""}</span>
       </div>
-    </section>
+    </>
   );
 }

@@ -22,7 +22,7 @@ import {
 
 import { AuthContext } from "@/app/AuthContext";
 import { COLLEGE, instituteTypeOf } from "@/institute/instituteKind";
-import Navbar from "@/components/ui/Navbar";
+import ReportsFrame from "../reportsFrame";
 import { ANCHOR, ChartCard, FAIL, Heatmap, Skeleton, Tile, gradeFill } from "../reportsUi";
 import { ScopeBar, scopeParams, useDownload, useReportData, useScope } from "../scope";
 
@@ -80,10 +80,7 @@ function ResultAnalysis() {
   const download = (kind) => run(kind, `/api/reports/result-analysis/${kind === "pdf" ? "pdf" : "export"}`, scopeParams(scope), kind === "pdf" ? "result-analysis.pdf" : "result-analysis.xlsx");
 
   const shell = (children) => (
-    <div className="min-h-screen" style={{ backgroundColor: user?.color || "#ff7f10" }}>
-      <Navbar title={t("catalogue.resultAnalysisName")} />
-      <div className="mx-auto max-w-7xl space-y-5 p-4 sm:p-6">{children}</div>
-    </div>
+    <ReportsFrame title={t("catalogue.resultAnalysisName")}>{children}</ReportsFrame>
   );
   const message = (text, withRetry) => (
     <div className="rounded-2xl bg-white p-8 text-center shadow-lg">
@@ -155,8 +152,8 @@ function ResultAnalysis() {
           type="button"
           aria-current={view === name ? "true" : undefined}
           onClick={() => setView(name)}
-          className={`rounded-full px-4 py-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
-            view === name ? "bg-white text-gray-900 shadow" : "bg-white/55 text-gray-900 hover:bg-white/75"
+          className={`rounded-full px-4 py-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 ${
+            view === name ? "border border-gray-300 bg-white text-gray-900 shadow-sm" : "border border-transparent bg-transparent text-gray-800 hover:bg-gray-100"
           }`}
         >
           {r(`tabs.${name}`)}
