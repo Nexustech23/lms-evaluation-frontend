@@ -158,14 +158,14 @@ function BacklogAtRisk() {
 
   return shell(
     <>
-      <div className="text-white">
+      <div className="rounded-2xl bg-white px-4 py-3 text-gray-900 shadow-lg">
         <nav aria-label="breadcrumb" className="text-sm">
           <Link href={`/admin/reports${scope.query}`} className="underline-offset-2 hover:underline">{t("title")}</Link>
           <span aria-hidden="true"> › </span>
           <span aria-current="page">{title}</span>
         </nav>
         <h1 className="mt-1 text-2xl font-bold">{title}</h1>
-        <p className="text-sm text-white/90">{b("question")}</p>
+        <p className="text-sm text-gray-700">{b("question")}</p>
       </div>
 
       <p className="flex items-start gap-2 rounded-2xl bg-white p-3 text-sm text-gray-900 shadow-lg" role="note">
@@ -181,16 +181,16 @@ function BacklogAtRisk() {
           {SEGMENTS.map(([value, key]) => (
             <button key={key} type="button" onClick={() => scope.update({ segment: value })} aria-current={segment === value ? "true" : undefined}
               className={`rounded-full px-4 py-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
-                segment === value ? "bg-white text-gray-900 shadow" : "bg-white/20 text-white hover:bg-white/30"
+                segment === value ? "bg-white text-gray-900 shadow" : "bg-white/55 text-gray-900 hover:bg-white/75"
               }`}>
               {segmentLabel(key)}
             </button>
           ))}
         </nav>
-        <div className="flex flex-wrap items-center gap-3 text-sm text-white">
+        <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-white px-3 py-2 text-sm text-gray-900 shadow-lg">
           <span>{b("export.note")}</span>
           <button type="button" onClick={download} disabled={busy || noResults}
-            className="rounded-lg bg-white px-4 py-2 font-semibold text-gray-900 shadow hover:bg-gray-100 disabled:opacity-60">
+            className="rounded-lg border border-gray-300 bg-white px-4 py-2 font-semibold text-gray-900 shadow hover:bg-gray-100 disabled:opacity-60">
             {busy ? b("export.busy") : b("export.button")}
           </button>
         </div>
@@ -219,7 +219,7 @@ function BacklogAtRisk() {
             help={b("definitions.notCleared")} helpLabel={t("state.helpLabel", { label: b("summary.notCleared") })} />
         </div>
 
-        <p className="mt-3 text-sm text-white/95">
+        <p className="mt-3 rounded-2xl bg-white px-3 py-2 text-sm text-gray-900 shadow-lg">
           {b("ruleLine", { papers: rules.at_risk_failed_papers, cgpa: nf.format(rules.at_risk_min_cgpa), label, grades: rules.fail_grades.join("/") })}
         </p>
 
@@ -273,7 +273,7 @@ function BacklogAtRisk() {
           </ul>
         </details>
 
-        <p className="mt-4 text-xs text-white/90">{t("dataCheck.generated", { date })}</p>
+        <p className="mt-4 inline-block rounded-lg bg-white px-3 py-1 text-xs text-gray-800 shadow">{t("dataCheck.generated", { date })}</p>
       </div>
     </>
   );

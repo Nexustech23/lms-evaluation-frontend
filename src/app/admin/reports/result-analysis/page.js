@@ -156,7 +156,7 @@ function ResultAnalysis() {
           aria-current={view === name ? "true" : undefined}
           onClick={() => setView(name)}
           className={`rounded-full px-4 py-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
-            view === name ? "bg-white text-gray-900 shadow" : "bg-white/20 text-white hover:bg-white/30"
+            view === name ? "bg-white text-gray-900 shadow" : "bg-white/55 text-gray-900 hover:bg-white/75"
           }`}
         >
           {r(`tabs.${name}`)}
@@ -167,14 +167,14 @@ function ResultAnalysis() {
 
   return shell(
     <>
-      <div className="text-white">
+      <div className="rounded-2xl bg-white px-4 py-3 text-gray-900 shadow-lg">
         <nav aria-label="breadcrumb" className="text-sm">
           <Link href={`/admin/reports${scope.query}`} className="underline-offset-2 hover:underline">{t("title")}</Link>
           <span aria-hidden="true"> › </span>
           <span aria-current="page">{t("catalogue.resultAnalysisName")}</span>
         </nav>
         <h1 className="mt-1 text-2xl font-bold">{t("catalogue.resultAnalysisName")}</h1>
-        <p className="text-sm text-white/90">{r("question")}</p>
+        <p className="text-sm text-gray-700">{r("question")}</p>
       </div>
 
       <ScopeBar filters={data.filters} scope={data.scope} programme={scope.programme} batch={scope.batch}
@@ -182,14 +182,14 @@ function ResultAnalysis() {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         {tabs}
-        <div className="flex flex-wrap items-center gap-3 text-sm text-white">
+        <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-white px-3 py-2 text-sm text-gray-900 shadow-lg">
           <span>{r("export.note", { subjects: nf.format(data.subjects.length), programmes: nf.format(data.programmes.length) })}</span>
           <button type="button" onClick={() => download("excel")} disabled={busy !== "" || empty}
-            className="rounded-lg bg-white px-4 py-2 font-semibold text-gray-900 shadow hover:bg-gray-100 disabled:opacity-60">
+            className="rounded-lg border border-gray-300 bg-white px-4 py-2 font-semibold text-gray-900 shadow hover:bg-gray-100 disabled:opacity-60">
             {busy === "excel" ? r("export.busy") : r("export.button")}
           </button>
           <button type="button" onClick={() => download("pdf")} disabled={busy !== "" || empty}
-            className="rounded-lg bg-white px-4 py-2 font-semibold text-gray-900 shadow hover:bg-gray-100 disabled:opacity-60">
+            className="rounded-lg border border-gray-300 bg-white px-4 py-2 font-semibold text-gray-900 shadow hover:bg-gray-100 disabled:opacity-60">
             {busy === "pdf" ? t("pdf.busy") : t("pdf.button")}
           </button>
         </div>
@@ -388,7 +388,7 @@ function ResultAnalysis() {
           </ul>
         </details>
 
-        <p className="mt-4 text-xs text-white/90">{t("dataCheck.generated", { date })}</p>
+        <p className="mt-4 inline-block rounded-lg bg-white px-3 py-1 text-xs text-gray-800 shadow">{t("dataCheck.generated", { date })}</p>
       </div>
     </>
   );
