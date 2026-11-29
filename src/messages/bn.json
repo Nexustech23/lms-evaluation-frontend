@@ -1040,7 +1040,22 @@
         "target": "লক্ষ্য {value}%",
         "students": "শিক্ষার্থী",
         "passPercent": "পাশ %",
-        "band": "CGPA পরিসর"
+        "band": "CGPA পরিসর",
+        "failCount": "Failing results by subject",
+        "failCountNote": "Number of students with a failing grade; subjects from fewer than 10 students are not shown",
+        "failed": "Failed",
+        "hiddenSubjects": "{n} subjects with fewer than 10 students are not shown",
+        "marks": "Marks distribution",
+        "marksNote": "Subject results in 5-mark ranges, split by passing and failing grade",
+        "markRange": "Marks",
+        "passing": "Passing grade",
+        "failing": "Failing grade",
+        "heatmap": "Pass % by subject and semester",
+        "heatmapNote": "Each cell shows the pass %, with the number of students under it. A darker red means a lower pass %. '<10' means fewer than 10 students, so nothing is shown. A dash means the subject was not taken that semester.",
+        "gradeMix": "Grade mix by subject",
+        "gradeMixNote": "Share of each grade within a subject; subjects from fewer than 10 students are not shown",
+        "gradeShare": "Share of grades",
+        "students": "students"
       },
       "col": {
         "programme": "প্রোগ্রাম",
