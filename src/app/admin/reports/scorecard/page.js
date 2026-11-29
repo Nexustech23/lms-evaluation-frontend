@@ -11,7 +11,7 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { AuthContext } from "@/app/AuthContext";
 import { COLLEGE, instituteTypeOf } from "@/institute/instituteKind";
-import Navbar from "@/components/ui/Navbar";
+import ReportsFrame from "../reportsFrame";
 import { Skeleton } from "../reportsUi";
 import { ScopeBar, scopeParams, useDownload, useReportData, useScope } from "../scope";
 
@@ -107,10 +107,7 @@ function Scorecard() {
   }, [isCollege, loadTargets]);
 
   const shell = (children) => (
-    <div className="min-h-screen" style={{ backgroundColor: user?.color || "#ff7f10" }}>
-      <Navbar title={t("catalogue.scorecardName")} />
-      <div className="mx-auto max-w-7xl space-y-5 p-4 sm:p-6">{children}</div>
-    </div>
+    <ReportsFrame title={t("catalogue.scorecardName")}>{children}</ReportsFrame>
   );
   const message = (text, withRetry) => (
     <div className="rounded-2xl bg-white p-8 text-center shadow-lg">

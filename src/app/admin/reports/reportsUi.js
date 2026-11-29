@@ -7,8 +7,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { FaArrowDown, FaArrowUp, FaCheckCircle, FaExclamationTriangle, FaMinus } from "react-icons/fa";
 
-export const ANCHOR = "#1d4ed8"; // one anchor colour for chart marks; a failing grade uses the contrasting FAIL colour
-export const FAIL = "#dc2626";
+export const ANCHOR = "#58748e"; // one anchor colour for chart marks (same as the overview); a failing grade uses the contrasting FAIL colour
+export const FAIL = "#b96058";
 
 // Grades are ordered, so passing grades share one hue and get lighter from best to worst; failing grades keep the contrasting
 // colour. The number is always printed too, so colour is never the only way to read a grade.
@@ -16,8 +16,8 @@ export function gradeFill(grade, orderedGrades, failGrades) {
   if (failGrades.includes(grade)) return FAIL;
   const passing = orderedGrades.filter((g) => !failGrades.includes(g));
   const index = Math.max(passing.indexOf(grade), 0);
-  const lightness = passing.length > 1 ? 30 + (index / (passing.length - 1)) * 32 : 40;
-  return `hsl(221, 83%, ${Math.round(lightness)}%)`;
+  const lightness = passing.length > 1 ? 28 + (index / (passing.length - 1)) * 28 : 36;
+  return `hsl(207, 24%, ${Math.round(lightness + 8)}%)`;
 }
 
 export function Skeleton({ className = "" }) {
@@ -27,7 +27,7 @@ export function Skeleton({ className = "" }) {
 export function SectionTitle({ id, children, aside }) {
   return (
     <div id={id} className="scroll-mt-24 flex flex-wrap items-baseline justify-between gap-2">
-      <h2 className="inline-block rounded-lg bg-white px-3 py-1 text-lg font-bold text-gray-900 shadow">{children}</h2>
+      <h2 className="text-base font-semibold text-gray-900">{children}</h2>
       {aside}
     </div>
   );

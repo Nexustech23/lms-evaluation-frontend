@@ -10,7 +10,7 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { AuthContext } from "@/app/AuthContext";
 import { COLLEGE, instituteTypeOf } from "@/institute/instituteKind";
-import Navbar from "@/components/ui/Navbar";
+import ReportsFrame from "../reportsFrame";
 import { Skeleton } from "../reportsUi";
 import { useScope } from "../scope";
 
@@ -69,10 +69,7 @@ function WeeklySummary() {
   };
 
   const shell = (children) => (
-    <div className="min-h-screen" style={{ backgroundColor: user?.color || "#ff7f10" }}>
-      <Navbar title={t("catalogue.digestName")} />
-      <div className="mx-auto max-w-7xl space-y-5 p-4 sm:p-6">{children}</div>
-    </div>
+    <ReportsFrame title={t("catalogue.digestName")}>{children}</ReportsFrame>
   );
   if (!isCollege) return shell(<p className="rounded-2xl bg-white p-8 text-center font-semibold text-gray-900 shadow-lg">{t("state.collegeOnly")}</p>);
   if (failed) {
