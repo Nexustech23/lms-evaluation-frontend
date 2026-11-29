@@ -24,3 +24,9 @@
 .skin :global(.animate-pulse){background:#e6ebf1}
 
 .skin h1{font-size:22px;letter-spacing:-.4px}
+
+/* the overview lets any text break anywhere; in a table that splits words ("Valu-e"), so tables break only between words and scroll sideways if needed */
+.skin table{overflow-wrap:normal;word-break:normal}
+.skin td,.skin th{overflow-wrap:normal}
+/* the "Showing ..." line under the filters needs a little air when the filters sit inside a card */
+.skin [class*="overview_metadata"]{margin-top:6px}
