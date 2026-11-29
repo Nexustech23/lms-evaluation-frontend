@@ -10,7 +10,7 @@ import { FaCheckCircle } from "react-icons/fa";
 
 import { AuthContext } from "@/app/AuthContext";
 import { COLLEGE, instituteTypeOf } from "@/institute/instituteKind";
-import Navbar from "@/components/ui/Navbar";
+import ReportsFrame from "../reportsFrame";
 import { Skeleton, Tile } from "../reportsUi";
 import { ScopeBar, scopeParams, useDownload, useReportData, useScope } from "../scope";
 
@@ -33,7 +33,7 @@ function Section({ id, title, count, fix, link, truncated, children }) {
       {count > 0 ? (
         <>
           <p className="mt-1 text-sm text-gray-600">{fix}</p>
-          <div className="mt-3 overflow-x-auto">{children}</div>
+          <div className="mt-3 overflow-x-auto" tabIndex={0} role="region" aria-label={title}>{children}</div>
           {truncated && <p className="mt-2 text-xs text-gray-500">{truncated}</p>}
         </>
       ) : (
@@ -85,10 +85,7 @@ function DataCheck() {
   const { busy, failed: pdfFailed, run } = useDownload();
 
   const shell = (children) => (
-    <div className="min-h-screen" style={{ backgroundColor: user?.color || "#ff7f10" }}>
-      <Navbar title={t("catalogue.dataCheckName")} />
-      <div className="mx-auto max-w-7xl space-y-5 p-4 sm:p-6">{children}</div>
-    </div>
+    <ReportsFrame title={t("catalogue.dataCheckName")}>{children}</ReportsFrame>
   );
   const message = (text, withRetry) => (
     <div className="rounded-2xl bg-white p-8 text-center shadow-lg">
@@ -124,7 +121,7 @@ function DataCheck() {
 
   return shell(
     <>
-      <div className="text-white">
+      <div className="rounded-2xl bg-white px-4 py-3 text-gray-900 shadow-lg">
         <nav aria-label="breadcrumb" className="text-sm">
           <Link href={`/admin/reports${scope.query}`} className="underline-offset-2 hover:underline">
             {t("title")}
@@ -133,16 +130,16 @@ function DataCheck() {
           <span aria-current="page">{t("catalogue.dataCheckName")}</span>
         </nav>
         <h1 className="mt-1 text-2xl font-bold">{t("catalogue.dataCheckName")}</h1>
-        <p className="text-sm text-white/90">{d("question")}</p>
+        <p className="text-sm text-gray-700">{d("question")}</p>
       </div>
 
       <ScopeBar filters={data.filters} scope={data.scope} programme={scope.programme} batch={scope.batch}
         semester={scope.semester} update={scope.update} />
 
-      <div className="flex flex-wrap items-center justify-end gap-3 text-sm text-white">
+      <div className="flex flex-wrap items-center justify-end gap-3 rounded-2xl bg-white px-3 py-2 text-sm text-gray-900 shadow-lg">
         <button type="button" onClick={() => run("pdf", "/api/reports/data-check/pdf", scopeParams(scope), "data-check.pdf")}
           disabled={busy !== "" || !data.checks_ran}
-          className="rounded-lg bg-white px-4 py-2 font-semibold text-gray-900 shadow hover:bg-gray-100 disabled:opacity-60">
+          className="rounded-lg border border-gray-300 bg-white px-4 py-2 font-semibold text-gray-900 shadow hover:bg-gray-100 disabled:opacity-60">
           {busy === "pdf" ? t("pdf.busy") : t("pdf.button")}
         </button>
       </div>
@@ -159,12 +156,16 @@ function DataCheck() {
         {/* ---- summary strip: the same numbers as the dashboard tiles ---- */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <Tile label={d("summary.courses")} value={missing(summary.courses.count)} reason={t("reason.nothing_to_check")}
+            help={d("definitions.courses")} helpLabel={t("state.helpLabel", { label: d("summary.courses") })}
             lines={[d("summary.of", { n: nf.format(summary.courses.of) })]} />
           <Tile label={d("summary.exams")} value={missing(summary.exams.count)} reason={t("reason.nothing_to_check")}
+            help={d("definitions.exams")} helpLabel={t("state.helpLabel", { label: d("summary.exams") })}
             lines={[d("summary.of", { n: nf.format(summary.exams.of) })]} />
           <Tile label={d("summary.evaluation")} value={summary.evaluation.of ? nf.format(summary.evaluation.pending) : null}
-            reason={t("reason.no_answers")} lines={[d("summary.of", { n: nf.format(summary.evaluation.of) })]} />
-          <Tile label={d("summary.stale")} value={missing(summary.stale.count)} reason={t("reason.nothing_to_check")} />
+            reason={t("reason.no_answers")} lines={[d("summary.of", { n: nf.format(summary.evaluation.of) })]}
+            help={d("definitions.evaluation")} helpLabel={t("state.helpLabel", { label: d("summary.evaluation") })} />
+          <Tile label={d("summary.stale")} value={missing(summary.stale.count)} reason={t("reason.nothing_to_check")}
+            help={d("definitions.stale")} helpLabel={t("state.helpLabel", { label: d("summary.stale") })} />
         </div>
 
         {!data.checks_ran ? (
@@ -216,7 +217,7 @@ function DataCheck() {
           </ul>
         </details>
 
-        <p className="mt-4 text-xs text-white/90">{d("generated", { date })}</p>
+        <p className="mt-4 inline-block rounded-lg bg-white px-3 py-1 text-xs text-gray-800 shadow">{d("generated", { date })}</p>
       </div>
     </>
   );

@@ -12,7 +12,7 @@ import { FaLock } from "react-icons/fa";
 
 import { AuthContext } from "@/app/AuthContext";
 import { COLLEGE, instituteTypeOf } from "@/institute/instituteKind";
-import Navbar from "@/components/ui/Navbar";
+import ReportsFrame from "../reportsFrame";
 import { Skeleton, Tile } from "../reportsUi";
 import { ScopeBar, useReportData, useScope } from "../scope";
 
@@ -29,7 +29,7 @@ function Panel({ title, note, children }) {
     <section className="rounded-2xl bg-white p-4 shadow-lg">
       <h2 className="text-base font-semibold text-gray-900">{title}</h2>
       {note && <p className="mt-1 text-xs text-gray-500">{note}</p>}
-      <div className="mt-3 overflow-x-auto">{children}</div>
+      <div className="mt-3 overflow-x-auto" tabIndex={0} role="region" aria-label={title}>{children}</div>
     </section>
   );
 }
@@ -114,10 +114,7 @@ function BacklogAtRisk() {
   const label = data?.labels?.backlog || "Backlog";
   const title = b("title", { label });
   const shell = (children) => (
-    <div className="min-h-screen" style={{ backgroundColor: user?.color || "#ff7f10" }}>
-      <Navbar title={title} />
-      <div className="mx-auto max-w-7xl space-y-5 p-4 sm:p-6">{children}</div>
-    </div>
+    <ReportsFrame title={title}>{children}</ReportsFrame>
   );
   const message = (text, withRetry) => (
     <div className="rounded-2xl bg-white p-8 text-center shadow-lg">
@@ -158,14 +155,14 @@ function BacklogAtRisk() {
 
   return shell(
     <>
-      <div className="text-white">
+      <div className="rounded-2xl bg-white px-4 py-3 text-gray-900 shadow-lg">
         <nav aria-label="breadcrumb" className="text-sm">
           <Link href={`/admin/reports${scope.query}`} className="underline-offset-2 hover:underline">{t("title")}</Link>
           <span aria-hidden="true"> › </span>
           <span aria-current="page">{title}</span>
         </nav>
         <h1 className="mt-1 text-2xl font-bold">{title}</h1>
-        <p className="text-sm text-white/90">{b("question")}</p>
+        <p className="text-sm text-gray-700">{b("question")}</p>
       </div>
 
       <p className="flex items-start gap-2 rounded-2xl bg-white p-3 text-sm text-gray-900 shadow-lg" role="note">
@@ -180,17 +177,17 @@ function BacklogAtRisk() {
         <nav aria-label={b("listTitle")} className="flex flex-wrap gap-2">
           {SEGMENTS.map(([value, key]) => (
             <button key={key} type="button" onClick={() => scope.update({ segment: value })} aria-current={segment === value ? "true" : undefined}
-              className={`rounded-full px-4 py-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
-                segment === value ? "bg-white text-gray-900 shadow" : "bg-white/20 text-white hover:bg-white/30"
+              className={`rounded-full px-4 py-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 ${
+                segment === value ? "border border-gray-300 bg-white text-gray-900 shadow-sm" : "border border-transparent bg-transparent text-gray-800 hover:bg-gray-100"
               }`}>
               {segmentLabel(key)}
             </button>
           ))}
         </nav>
-        <div className="flex flex-wrap items-center gap-3 text-sm text-white">
+        <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-white px-3 py-2 text-sm text-gray-900 shadow-lg">
           <span>{b("export.note")}</span>
           <button type="button" onClick={download} disabled={busy || noResults}
-            className="rounded-lg bg-white px-4 py-2 font-semibold text-gray-900 shadow hover:bg-gray-100 disabled:opacity-60">
+            className="rounded-lg border border-gray-300 bg-white px-4 py-2 font-semibold text-gray-900 shadow hover:bg-gray-100 disabled:opacity-60">
             {busy ? b("export.busy") : b("export.button")}
           </button>
         </div>
@@ -208,13 +205,18 @@ function BacklogAtRisk() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <Tile label={b("summary.withResults")} value={noResults ? null : nf.format(summary.with_results)} reason={t("reason.no_results")} />
           <Tile label={b("summary.backlogStudents", { label })} value={noResults ? null : nf.format(summary.backlog_students)}
-            reason={t("reason.no_results")} lines={[b("summary.papers", { n: nf.format(summary.backlog_papers) })]} />
+            reason={t("reason.no_results")} lines={[b("summary.papers", { n: nf.format(summary.backlog_papers) })]}
+            help={b("definitions.backlog", { grades: rules.fail_grades.join("/") })}
+            helpLabel={t("state.helpLabel", { label: b("summary.backlogStudents", { label }) })} />
           <Tile label={b("summary.atRisk")} value={noResults ? null : nf.format(summary.at_risk_students)} reason={t("reason.no_results")}
-            lines={[b("summary.of", { n: nf.format(summary.with_results) })]} />
-          <Tile label={b("summary.notCleared")} value={nf.format(summary.not_cleared)} />
+            lines={[b("summary.of", { n: nf.format(summary.with_results) })]}
+            help={b("definitions.atRisk", { papers: rules.at_risk_failed_papers, cgpa: nf.format(rules.at_risk_min_cgpa) })}
+            helpLabel={t("state.helpLabel", { label: b("summary.atRisk") })} />
+          <Tile label={b("summary.notCleared")} value={nf.format(summary.not_cleared)}
+            help={b("definitions.notCleared")} helpLabel={t("state.helpLabel", { label: b("summary.notCleared") })} />
         </div>
 
-        <p className="mt-3 text-sm text-white/95">
+        <p className="mt-3 rounded-2xl bg-white px-3 py-2 text-sm text-gray-900 shadow-lg">
           {b("ruleLine", { papers: rules.at_risk_failed_papers, cgpa: nf.format(rules.at_risk_min_cgpa), label, grades: rules.fail_grades.join("/") })}
         </p>
 
@@ -268,7 +270,7 @@ function BacklogAtRisk() {
           </ul>
         </details>
 
-        <p className="mt-4 text-xs text-white/90">{t("dataCheck.generated", { date })}</p>
+        <p className="mt-4 inline-block rounded-lg bg-white px-3 py-1 text-xs text-gray-800 shadow">{t("dataCheck.generated", { date })}</p>
       </div>
     </>
   );
