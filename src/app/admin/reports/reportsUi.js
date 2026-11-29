@@ -176,3 +176,45 @@ export function ChartCard({ title, note, finding, empty, emptyText, viewLabel, h
     </figure>
   );
 }
+
+// A subject x semester table: the number is always printed, the red only helps the eye. Darker red = lower pass %.
+// A group under 10 students shows "<10" and no colour; a subject not taken that semester shows a dash.
+export function Heatmap({ semesters, rows, semesterLabel, hiddenLabel, nf, title }) {
+  const fill = (pass) => `hsl(0, 70%, ${Math.round(97 - ((100 - pass) / 100) * 40)}%)`;
+  return (
+    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={title}>
+      <table className="w-full min-w-[420px] text-sm">
+        <thead>
+          <tr className="border-b border-gray-200 text-left text-gray-600">
+            <th scope="col" className="py-2 pr-3 font-semibold" />
+            {semesters.map((s) => (
+              <th key={s} scope="col" className="px-2 py-2 text-center font-semibold">{semesterLabel} {s}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.name} className="border-b border-gray-100">
+              <th scope="row" className="py-2 pr-3 text-left font-medium text-gray-900">{row.name}</th>
+              {row.cells.map((c) => (
+                <td key={c.semester} className="px-2 py-2 text-center tabular-nums text-gray-900"
+                  style={c.pass_pct !== null && c.pass_pct !== undefined ? { backgroundColor: fill(c.pass_pct) } : undefined}>
+                  {c.state === "suppressed" ? (
+                    <span className="text-gray-600">{hiddenLabel}</span>
+                  ) : c.pass_pct === null || c.pass_pct === undefined ? (
+                    <span className="text-gray-400">-</span>
+                  ) : (
+                    <>
+                      <span className="font-semibold">{nf.format(c.pass_pct)}%</span>
+                      <span className="block text-xs text-gray-700">{nf.format(c.appeared)}</span>
+                    </>
+                  )}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}

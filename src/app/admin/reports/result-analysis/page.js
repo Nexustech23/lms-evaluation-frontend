@@ -12,6 +12,7 @@ import {
   CartesianGrid,
   Cell,
   LabelList,
+  Legend,
   ReferenceLine,
   ResponsiveContainer,
   Tooltip,
@@ -22,7 +23,7 @@ import {
 import { AuthContext } from "@/app/AuthContext";
 import { COLLEGE, instituteTypeOf } from "@/institute/instituteKind";
 import Navbar from "@/components/ui/Navbar";
-import { ANCHOR, ChartCard, FAIL, Skeleton, Tile } from "../reportsUi";
+import { ANCHOR, ChartCard, FAIL, Heatmap, Skeleton, Tile, gradeFill } from "../reportsUi";
 import { ScopeBar, scopeParams, useDownload, useReportData, useScope } from "../scope";
 
 const VIEWS = ["overview", "programmes", "subjects", "grades"];
@@ -131,6 +132,19 @@ function ResultAnalysis() {
   const passCell = (value, row) => (value === null ? null : `${pct(value)}${row.state === "low_n" ? ` (${r("note.lowNumber")})` : ""}`);
 
   const subjectChart = data.subjects.filter((s) => s.pass_pct !== null);
+  // Failing results per subject (a count, so a small subject cannot look worse just because it is small); hidden subjects are left out.
+  const failBars = data.subjects.filter((s) => s.appeared !== null && s.appeared !== undefined)
+    .map((s) => ({ name: s.name, failed: s.appeared - s.passed })).sort((a, b) => b.failed - a.failed || a.name.localeCompare(b.name));
+  const hiddenSubjects = data.subjects.length - failBars.length;
+  const markBins = (data.marks_distribution?.bins || []).map((b) => ({ ...b, label: `${b.from}-${b.to}` }));
+  // Grade mix: each subject's grades as shares of 100; a subject with no counts (hidden) is left out, never drawn as zero.
+  const mixRows = data.grades.subjects.filter((s) => Object.keys(s.counts).length).map((s) => {
+    const total = Object.values(s.counts).reduce((a, b) => a + b, 0);
+    const row = { name: s.name };
+    data.grades.order.forEach((g) => { row[g] = total ? Math.round(((s.counts[g] ?? 0) / total) * 1000) / 10 : 0; });
+    return row;
+  });
+  const mixHidden = data.grades.subjects.length - mixRows.length;
   const chartHeight = Math.max(220, subjectChart.length * 34 + 40);
 
   const tabs = (
@@ -252,6 +266,75 @@ function ResultAnalysis() {
                   </ResponsiveContainer>
                 </ChartCard>
               </div>
+            )}
+
+            {view === "overview" && (
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+                <ChartCard className="lg:col-span-6" title={r("chart.failCount")} height={Math.max(220, failBars.length * 34 + 40)}
+                  note={hiddenSubjects ? r("chart.hiddenSubjects", { n: hiddenSubjects }) : r("chart.failCountNote")} finding={data.findings?.fail_count}
+                  empty={!failBars.length} emptyText={r("empty")} viewLabel={t("chart.viewData")} hideLabel={t("chart.hideData")}
+                  columns={[r("col.subject"), r("chart.failed")]} rows={failBars.map((b) => [b.name, nf.format(b.failed)])}>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={failBars} layout="vertical" margin={{ top: 4, right: 40, bottom: 4, left: 8 }}>
+                      <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#e5e7eb" />
+                      <XAxis type="number" allowDecimals={false} tick={{ fontSize: 12 }} />
+                      <YAxis type="category" dataKey="name" width={120} tick={{ fontSize: 12 }} />
+                      <Tooltip formatter={(v) => [nf.format(v), r("chart.failed")]} />
+                      <Bar dataKey="failed" fill={FAIL} isAnimationActive={false} minPointSize={2}>
+                        <LabelList dataKey="failed" position="right" fontSize={12} />
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                </ChartCard>
+
+                <ChartCard className="lg:col-span-6" title={r("chart.marks")} note={r("chart.marksNote")} finding={data.findings?.marks}
+                  empty={!markBins.length} emptyText={data.marks_distribution?.state === "suppressed" ? r("note.hiddenScope") : r("empty")}
+                  viewLabel={t("chart.viewData")} hideLabel={t("chart.hideData")}
+                  columns={[r("chart.markRange"), r("chart.passing"), r("chart.failing")]}
+                  rows={markBins.map((b) => [b.label, nf.format(b.passed), nf.format(b.failed)])}>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={markBins} margin={{ top: 8, right: 8, bottom: 4, left: -8 }}>
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e5e7eb" />
+                      <XAxis dataKey="label" tick={{ fontSize: 10 }} interval={1} />
+                      <YAxis allowDecimals={false} width={36} tick={{ fontSize: 12 }} />
+                      <Tooltip />
+                      <Legend wrapperStyle={{ fontSize: 12 }} />
+                      <Bar dataKey="passed" name={r("chart.passing")} stackId="m" fill={ANCHOR} isAnimationActive={false} />
+                      <Bar dataKey="failed" name={r("chart.failing")} stackId="m" fill={FAIL} isAnimationActive={false} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </ChartCard>
+              </div>
+            )}
+
+            {view === "subjects" && data.heatmap?.rows?.length > 0 && (
+              <Panel>
+                <h2 className="text-base font-semibold text-gray-900">{r("chart.heatmap")}</h2>
+                <p className="mb-3 mt-1 text-xs text-gray-600">{r("chart.heatmapNote")}</p>
+                <Heatmap semesters={data.heatmap.semesters} rows={data.heatmap.rows} semesterLabel={t("filters.semester")}
+                  hiddenLabel="<10" nf={nf} title={r("chart.heatmap")} />
+              </Panel>
+            )}
+
+            {view === "grades" && mixRows.length > 0 && (
+              <ChartCard title={r("chart.gradeMix")} note={mixHidden ? r("chart.hiddenSubjects", { n: mixHidden }) : r("chart.gradeMixNote")}
+                height={Math.max(220, mixRows.length * 40 + 60)} viewLabel={t("chart.viewData")} hideLabel={t("chart.hideData")}
+                columns={[r("col.subject"), ...data.grades.order]} rows={mixRows.map((row) => [row.name, ...data.grades.order.map((g) => `${nf.format(row[g])}%`)])}>
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={mixRows} layout="vertical" margin={{ top: 4, right: 16, bottom: 4, left: 8 }}>
+                    <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#e5e7eb" />
+                    <XAxis type="number" domain={[0, 100]} tickFormatter={(v) => `${v}%`} tick={{ fontSize: 12 }} />
+                    <YAxis type="category" dataKey="name" width={120} tick={{ fontSize: 12 }} />
+                    <Tooltip formatter={(v, name) => [`${nf.format(v)}%`, name]} />
+                    <Legend wrapperStyle={{ fontSize: 12 }} />
+                    {data.grades.order.map((g) => (
+                      <Bar key={g} dataKey={g} stackId="g" fill={gradeFill(g, data.grades.order, failGrades)} isAnimationActive={false}>
+                        <LabelList dataKey={g} position="center" fontSize={11} fill="#fff" formatter={(v) => (v >= 9 ? `${nf.format(v)}` : "")} />
+                      </Bar>
+                    ))}
+                  </BarChart>
+                </ResponsiveContainer>
+              </ChartCard>
             )}
 
             {view === "programmes" && (
