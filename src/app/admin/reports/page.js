@@ -14,9 +14,7 @@ import {
   CartesianGrid,
   Cell,
   LabelList,
-  Line,
-  LineChart,
-  ReferenceLine,
+  Legend,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -26,8 +24,8 @@ import {
 import { AuthContext } from "@/app/AuthContext";
 import { COLLEGE, instituteTypeOf } from "@/institute/instituteKind";
 import Navbar from "@/components/ui/Navbar";
-import { ANCHOR, CatalogueCard, ChartCard, SectionTitle, Skeleton, Tile, gradeFill } from "./reportsUi";
-import { ScopeBar, useScope } from "./scope";
+import { ANCHOR, CatalogueCard, ChartCard, FAIL, Heatmap, SectionTitle, Skeleton, Tile, gradeFill } from "./reportsUi";
+import { ScopeBar, useReportData, useScope } from "./scope";
 
 // The reports that exist, by the name the API gives them. A tile or a row links only to a report that is built.
 const REPORT_PATHS = {
@@ -56,6 +54,8 @@ function ReportsHome() {
   const [failed, setFailed] = useState(null); // null | "error" | "college"
   const [refreshing, setRefreshing] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  // The charts come from the result analysis for the same selection. If they cannot be loaded the tiles still work.
+  const analysis = useReportData("/api/reports/result-analysis", { programme, batch, semester }, isCollege).data;
 
   useEffect(() => {
     if (!isCollege) return undefined;
@@ -144,6 +144,8 @@ function ReportsHome() {
   const evaluationLines = evaluation.value === null ? [] : [t("sub.evaluation", { done: evaluation.value, total: evaluation.of })];
   if (evaluation.pending) evaluationLines.push(t("sub.evaluationPending", { n: evaluation.pending }));
 
+  const points = data.pass_trend.points;
+  const attention = data.attention;
   const readiness = [
     <Tile key="students" label={t("tile.students")} value={nf.format(tiles.students.value)}
       href={`${REPORT_PATHS["result-analysis"]}${query}`}
@@ -159,17 +161,24 @@ function ReportsHome() {
       href={`${REPORT_PATHS["data-check"]}${query}`}
       lines={[t("sub.dataChecks", { courses: tiles.data_checks.courses, exams: tiles.data_checks.exams, stale: tiles.data_checks.stale })]} />,
   ];
+  const sparkOf = (key) => (points.length > 1 ? points.map((p) => p[key]).filter((v) => v !== null && v !== undefined) : undefined);
+  const sparkText = (key, name) => {
+    const v = sparkOf(key);
+    return v && v.length > 1 ? t("hub.trend", { name, values: v.map((x) => nf.format(x)).join(", ") }) : undefined;
+  };
   const results = [
     <Tile key="pass" label={t("tile.passPercent")} value={tiles.pass_percent.value === null ? null : pct(tiles.pass_percent.value)}
       href={`${REPORT_PATHS["result-analysis"]}${query}`}
       reason={reason(tiles.pass_percent)} lines={[t("sub.pass", { n: nf.format(tiles.pass_percent.of ?? 0) })]}
       flag={flag(tiles.pass_percent)} help={t("definitions.pass")} helpLabel={helpLabel(t("tile.passPercent"))}
+      spark={sparkOf("pass_pct")} sparkLabel={sparkText("pass_pct", t("tile.passPercent"))}
       compare={compare(tiles.pass_percent.value, tiles.pass_percent.previous,
         tiles.pass_percent.previous === null ? "" : t("compare.pass", { value: nf.format(tiles.pass_percent.previous ?? 0) }))} />,
     <Tile key="cgpa" label={t("tile.averageCgpa")} value={tiles.average_cgpa.value === null ? null : nf.format(tiles.average_cgpa.value)}
       href={`${REPORT_PATHS["result-analysis"]}${query}`}
       reason={reason(tiles.average_cgpa)} flag={flag(tiles.average_cgpa)}
       help={t("definitions.cgpa")} helpLabel={helpLabel(t("tile.averageCgpa"))}
+      spark={sparkOf("average_cgpa")} sparkLabel={sparkText("average_cgpa", t("tile.averageCgpa"))}
       compare={compare(tiles.average_cgpa.value, tiles.average_cgpa.previous,
         tiles.average_cgpa.previous === null ? "" : t("compare.cgpa", { value: nf.format(tiles.average_cgpa.previous ?? 0) }))} />,
     <Tile key="backlogs" label={data.labels?.backlog && data.labels.backlog !== "Backlog" ? data.labels.backlog : t("tile.backlogs")}
@@ -184,20 +193,33 @@ function ReportsHome() {
       helpLabel={helpLabel(t("tile.atRisk"))} />,
   ];
 
-  const points = data.pass_trend.points;
   const grades = data.grade_distribution.items;
-  const attention = data.attention;
 
   return shell(
     <>
       {/* ---- header: when the numbers are from, and the way to the sections ---- */}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white px-3 py-2 text-sm text-gray-900 shadow-lg">
-        <p className="text-sm">{date ? t("asOf", { date }) : t("noDate")}</p>
+        <p className="text-sm">{date ? t("asOf", { date }) : ""}</p>
         <nav className="flex gap-4 text-sm font-medium" aria-label={t("title")}>
           <a href="#overview" className="underline-offset-2 hover:underline">{t("jumpOverview")}</a>
           <a href="#attention" className="underline-offset-2 hover:underline">{t("jumpAttention")}</a>
         </nav>
       </div>
+
+      {/* ---- the one-sentence summary ---- */}
+      {data.headline && (
+        <div className="flex items-start gap-3 rounded-2xl bg-white p-4 text-gray-900 shadow-lg" role="status">
+          {data.headline.all_clear ? (
+            <FaCheckCircle aria-hidden="true" className="mt-1 shrink-0 text-green-700" />
+          ) : data.headline.needs_action ? (
+            <FaExclamationTriangle aria-hidden="true" className="mt-1 shrink-0 text-amber-600" />
+          ) : null}
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-gray-600">{t("hub.summary")}</p>
+            <p className="text-lg font-semibold">{data.headline.text}</p>
+          </div>
+        </div>
+      )}
 
       {/* ---- scope bar ---- */}
       <ScopeBar
@@ -220,57 +242,8 @@ function ReportsHome() {
           </div>
         )}
 
-        {/* ---- overview tiles ---- */}
-        <SectionTitle id="overview">{t("overview")}</SectionTitle>
-        <h3 className="mb-2 mt-3 inline-block rounded-lg bg-white px-3 py-1 text-sm font-semibold text-gray-900 shadow">{t("groupReadiness")}</h3>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">{readiness}</div>
-        <h3 className="mb-2 mt-5 inline-block rounded-lg bg-white px-3 py-1 text-sm font-semibold text-gray-900 shadow">{t("groupResults")}</h3>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">{results}</div>
-
-        {/* ---- charts ---- */}
-        <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <ChartCard className="lg:col-span-7" title={t("chart.passTrend")} finding={data.findings?.pass_trend}
-            note={[data.pass_trend.batch && t("chart.passTrendBatch", { batch: data.pass_trend.batch }), t("chart.passTrendNote"),
-              data.pass_trend.hidden_semesters?.length ? t("chart.hiddenSemesters", { list: data.pass_trend.hidden_semesters.join(", ") }) : null,
-            ].filter(Boolean).join(" · ")}
-            empty={!points.length} viewLabel={t("chart.viewData")} hideLabel={t("chart.hideData")}
-            emptyText={data.pass_trend.hidden_semesters?.length ? t("chart.hiddenSemesters", { list: data.pass_trend.hidden_semesters.join(", ") }) : t("chart.empty")}
-            columns={[t("chart.semester"), t("chart.passPercent"), t("chart.appeared")]}
-            rows={points.map((p) => [p.semester, pct(p.pass_pct), p.n])}>
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={points} margin={{ top: 8, right: 12, bottom: 4, left: -8 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e5e7eb" />
-                <XAxis dataKey="semester" tick={{ fontSize: 12 }} />
-                <YAxis domain={[0, 100]} tickFormatter={(v) => `${v}%`} width={44} tick={{ fontSize: 12 }} />
-                <Tooltip formatter={(v) => [pct(v), t("chart.passPercent")]} labelFormatter={(v) => `${t("chart.semester")} ${v}`} />
-                <ReferenceLine y={rules.pass_target_percent} stroke="#6b7280" strokeDasharray="4 4" />
-                <Line type="monotone" dataKey="pass_pct" stroke={ANCHOR} strokeWidth={2.5} dot={{ r: 4 }} isAnimationActive={false} />
-              </LineChart>
-            </ResponsiveContainer>
-          </ChartCard>
-
-          <ChartCard className="lg:col-span-5" title={t("chart.grades")} finding={data.findings?.grades}
-            note={data.grade_distribution.semester ? t("chart.gradesSemester", { n: data.grade_distribution.semester }) : undefined}
-            empty={!grades.length} emptyText={t("chart.empty")} viewLabel={t("chart.viewData")} hideLabel={t("chart.hideData")}
-            columns={[t("chart.grade"), t("chart.students"), t("chart.share")]}
-            rows={grades.map((g) => [g.grade, nf.format(g.count), pct(g.percent ?? 0)])}>
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={grades} margin={{ top: 18, right: 8, bottom: 4, left: -8 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e5e7eb" />
-                <XAxis dataKey="grade" tick={{ fontSize: 12 }} />
-                <YAxis allowDecimals={false} width={36} tick={{ fontSize: 12 }} />
-                <Tooltip formatter={(v) => [nf.format(v), t("chart.students")]} />
-                <Bar dataKey="count" isAnimationActive={false}>
-                  {grades.map((g) => <Cell key={g.grade} fill={gradeFill(g.grade, grades.map((x) => x.grade), rules.fail_grades)} />)}
-                  <LabelList dataKey="count" position="top" fontSize={12} />
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </ChartCard>
-        </div>
-
         {/* ---- needs attention ---- */}
-        <div className="mt-5">
+        <div className="mb-5">
           <SectionTitle id="attention">{t("attention.title")}</SectionTitle>
           <ul className="mt-3 divide-y divide-gray-100 rounded-2xl bg-white shadow-lg">
             {attention.items.map((item) => (
@@ -308,11 +281,105 @@ function ReportsHome() {
           </ul>
         </div>
 
+        {/* ---- overview tiles ---- */}
+        <SectionTitle id="overview">{t("overview")}</SectionTitle>
+        <h3 className="mb-2 mt-3 inline-block rounded-lg bg-white px-3 py-1 text-sm font-semibold text-gray-900 shadow">{t("groupReadiness")}</h3>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">{readiness}</div>
+        <h3 className="mb-2 mt-5 inline-block rounded-lg bg-white px-3 py-1 text-sm font-semibold text-gray-900 shadow">{t("groupResults")}</h3>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">{results}</div>
+
+        {/* ---- charts ---- */}
+        {(() => {
+          const ra = analysis;
+          const ro = (key, vars) => t(`resultAnalysis.${key}`, vars);
+          const failBars = ra ? ra.subjects.filter((x) => x.appeared !== null && x.appeared !== undefined)
+            .map((x) => ({ name: x.name, failed: x.appeared - x.passed }))
+            .sort((a, b) => b.failed - a.failed || a.name.localeCompare(b.name)).slice(0, 8) : [];
+          const markBins = ra ? (ra.marks_distribution?.bins || []).map((b) => ({ ...b, label: `${b.from}-${b.to}` })) : [];
+          // The weakest subjects: the lowest pass % anywhere in the row; a subject with no figure at all is left out.
+          const lowest = (row) => Math.min(...row.cells.map((c) => (c.pass_pct === null || c.pass_pct === undefined ? 101 : c.pass_pct)));
+          const heatRows = ra?.heatmap?.rows ? ra.heatmap.rows.filter((row) => lowest(row) <= 100)
+            .sort((a, b) => lowest(a) - lowest(b)).slice(0, 6) : [];
+          const analysisHref = `${REPORT_PATHS["result-analysis"]}${query}`;
+          return (
+            <>
+              <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-12">
+                <ChartCard className="lg:col-span-7" title={ro("chart.failCount")} height={Math.max(220, failBars.length * 34 + 40)}
+                  note={ro("chart.failCountNote")} finding={ra?.findings?.fail_count}
+                  empty={!failBars.length} emptyText={ra ? ro("empty") : t("state.loading")} viewLabel={t("chart.viewData")} hideLabel={t("chart.hideData")}
+                  columns={[ro("col.subject"), ro("chart.failed")]} rows={failBars.map((b) => [b.name, nf.format(b.failed)])}>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={failBars} layout="vertical" margin={{ top: 4, right: 40, bottom: 4, left: 8 }}>
+                      <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#e5e7eb" />
+                      <XAxis type="number" allowDecimals={false} tick={{ fontSize: 12 }} />
+                      <YAxis type="category" dataKey="name" width={120} tick={{ fontSize: 12 }} />
+                      <Tooltip formatter={(v) => [nf.format(v), ro("chart.failed")]} />
+                      <Bar dataKey="failed" fill={FAIL} isAnimationActive={false} minPointSize={2}>
+                        <LabelList dataKey="failed" position="right" fontSize={12} />
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                </ChartCard>
+
+                <ChartCard className="lg:col-span-5" title={ro("chart.marks")} note={ro("chart.marksNote")} finding={ra?.findings?.marks}
+                  empty={!markBins.length} emptyText={ra ? ro("empty") : t("state.loading")}
+                  viewLabel={t("chart.viewData")} hideLabel={t("chart.hideData")}
+                  columns={[ro("chart.markRange"), ro("chart.passing"), ro("chart.failing")]}
+                  rows={markBins.map((b) => [b.label, nf.format(b.passed), nf.format(b.failed)])}>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={markBins} margin={{ top: 8, right: 8, bottom: 4, left: -8 }}>
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e5e7eb" />
+                      <XAxis dataKey="label" tick={{ fontSize: 10 }} interval={1} />
+                      <YAxis allowDecimals={false} width={36} tick={{ fontSize: 12 }} />
+                      <Tooltip />
+                      <Legend wrapperStyle={{ fontSize: 12 }} />
+                      <Bar dataKey="passed" name={ro("chart.passing")} stackId="m" fill={ANCHOR} isAnimationActive={false} />
+                      <Bar dataKey="failed" name={ro("chart.failing")} stackId="m" fill={FAIL} isAnimationActive={false} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </ChartCard>
+              </div>
+
+              <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
+                {heatRows.length > 0 && (
+                  <section className="min-w-0 rounded-2xl bg-white p-4 shadow-lg lg:col-span-7" aria-labelledby="weakest-title">
+                    <h3 id="weakest-title" className="text-base font-semibold text-gray-900">{t("hub.weakest")}</h3>
+                    <p className="mb-3 mt-1 text-xs text-gray-600">{t("hub.weakestNote")}</p>
+                    <Heatmap semesters={ra.heatmap.semesters} rows={heatRows} semesterLabel={t("filters.semester")}
+                      hiddenLabel="<10" nf={nf} title={t("hub.weakest")} />
+                    <Link href={`${analysisHref}${query ? "&" : "?"}view=subjects`}
+                      className="mt-2 inline-block text-sm font-medium text-blue-700 underline-offset-2 hover:underline">{t("hub.openAnalysis")}</Link>
+                  </section>
+                )}
+                <ChartCard className={heatRows.length > 0 ? "lg:col-span-5" : "lg:col-span-12"} title={t("chart.grades")} finding={data.findings?.grades}
+                  note={data.grade_distribution.semester ? t("chart.gradesSemester", { n: data.grade_distribution.semester }) : undefined}
+                  empty={!grades.length} emptyText={t("chart.empty")} viewLabel={t("chart.viewData")} hideLabel={t("chart.hideData")}
+                  columns={[t("chart.grade"), t("chart.students"), t("chart.share")]}
+                  rows={grades.map((g) => [g.grade, nf.format(g.count), pct(g.percent ?? 0)])}>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={grades} margin={{ top: 18, right: 8, bottom: 4, left: -8 }}>
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e5e7eb" />
+                      <XAxis dataKey="grade" tick={{ fontSize: 12 }} />
+                      <YAxis allowDecimals={false} width={36} tick={{ fontSize: 12 }} />
+                      <Tooltip formatter={(v) => [nf.format(v), t("chart.students")]} />
+                      <Bar dataKey="count" isAnimationActive={false}>
+                        {grades.map((g) => <Cell key={g.grade} fill={gradeFill(g.grade, grades.map((x) => x.grade), rules.fail_grades)} />)}
+                        <LabelList dataKey="count" position="top" fontSize={12} />
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                </ChartCard>
+              </div>
+            </>
+          );
+        })()}
+
         {/* ---- the reports that exist ---- */}
         <div className="mt-5">
           <SectionTitle id="catalogue">{t("catalogue.title")}</SectionTitle>
-          <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <CatalogueCard
+              compact
               step={1}
               href={`${REPORT_PATHS["data-check"]}${query}`}
               name={t("catalogue.dataCheckName")}
@@ -327,6 +394,7 @@ function ReportsHome() {
               meta={[t("catalogue.forAdmin"), t("catalogue.aggregates")]}
             />
             <CatalogueCard
+              compact
               step={2}
               href={`${REPORT_PATHS["result-analysis"]}${query}`}
               name={t("catalogue.resultAnalysisName")}
@@ -339,6 +407,7 @@ function ReportsHome() {
               meta={[t("catalogue.forAdmin"), t("catalogue.aggregates")]}
             />
             <CatalogueCard
+              compact
               step={3}
               href={`${REPORT_PATHS["backlog-at-risk"]}${query}`}
               name={t("backlog.title", { label: data.labels?.backlog || "Backlog" })}
@@ -352,6 +421,7 @@ function ReportsHome() {
               meta={[t("catalogue.forAdmin"), t("catalogue.names")]}
             />
             <CatalogueCard
+              compact
               step={4}
               href={`${REPORT_PATHS.attainment}${query}`}
               name={t("catalogue.attainmentName")}
@@ -360,6 +430,7 @@ function ReportsHome() {
               meta={[t("catalogue.forAdmin"), t("catalogue.aggregates")]}
             />
             <CatalogueCard
+              compact
               step={5}
               href={`${REPORT_PATHS.board}${query}`}
               name={t("catalogue.boardName")}
@@ -374,6 +445,7 @@ function ReportsHome() {
               meta={[t("catalogue.forAdmin"), t("catalogue.aggregates")]}
             />
             <CatalogueCard
+              compact
               step={6}
               href={`${REPORT_PATHS.packs}${query}`}
               name={t("catalogue.packsName")}
@@ -382,6 +454,7 @@ function ReportsHome() {
               meta={[t("catalogue.forAdmin"), t("catalogue.aggregates")]}
             />
             <CatalogueCard
+              compact
               step={7}
               href={`${REPORT_PATHS.scorecard}${query}`}
               name={t("catalogue.scorecardName")}
@@ -390,6 +463,7 @@ function ReportsHome() {
               meta={[t("catalogue.forAdmin"), t("catalogue.aggregates")]}
             />
             <CatalogueCard
+              compact
               step={8}
               href={`${REPORT_PATHS.digest}${query}`}
               name={t("catalogue.digestName")}

@@ -53,7 +53,7 @@ const LINKED =
 // A number tile. With `href` the whole tile is one link to the report behind the number.
 // `help` is a one-line definition opened by a "?" button (works by tap and keyboard, not only by hover); `flag` is a short
 // plain-words note such as "Low number".
-export function Tile({ label, value, lines = [], reason, compare, progress, href, help, helpLabel, flag }) {
+export function Tile({ label, value, lines = [], reason, compare, progress, href, help, helpLabel, flag, spark, sparkLabel }) {
   const [helpOpen, setHelpOpen] = useState(false);
   const missing = value === null || value === undefined;
   const Shell = href ? Link : "div";
@@ -71,6 +71,7 @@ export function Tile({ label, value, lines = [], reason, compare, progress, href
           </div>
         )}
         {!missing && <Comparison compare={compare} />}
+        {!missing && spark && spark.length > 1 && <Sparkline values={spark} label={sparkLabel} />}
         {!missing &&
           lines.map((line) => (
             <p key={line} className="mt-1 text-xs text-gray-600">
@@ -96,26 +97,51 @@ export function Tile({ label, value, lines = [], reason, compare, progress, href
   );
 }
 
+// A tiny line of the last few semesters. Decoration only: the same numbers are read out in `label` and shown in the report.
+function Sparkline({ values, label }) {
+  const w = 96;
+  const h = 24;
+  const lo = Math.min(...values);
+  const hi = Math.max(...values);
+  const span = hi - lo || 1;
+  const pts = values.map((v, i) => [(i / (values.length - 1)) * (w - 6) + 3, h - 3 - ((v - lo) / span) * (h - 6)]);
+  return (
+    <div className="mt-2">
+      <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden="true" focusable="false">
+        <polyline points={pts.map((p) => p.join(",")).join(" ")} fill="none" stroke={ANCHOR} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+        <circle cx={pts[pts.length - 1][0]} cy={pts[pts.length - 1][1]} r="3" fill={ANCHOR} />
+      </svg>
+      {label && <span className="sr-only">{label}</span>}
+    </div>
+  );
+}
+
 // A card in the report catalogue: what the report answers, who it is for, and whether its data is ready.
-export function CatalogueCard({ step, href, name, question, status, meta = [] }) {
+export function CatalogueCard({ step, href, name, question, status, meta = [], compact = false }) {
   const Icon = status.tone === "fix" ? FaExclamationTriangle : status.tone === "ok" ? FaCheckCircle : FaMinus;
   const color = status.tone === "fix" ? "text-amber-700" : status.tone === "ok" ? "text-green-700" : "text-gray-500";
   return (
-    <Link href={href} className={`${CARD} ${LINKED}`}>
-      <div className="flex items-start justify-between gap-2">
+    <Link href={href} className={`${CARD} ${LINKED} ${compact ? "!p-3" : ""}`}>
+      <div className={compact ? "flex flex-col gap-1" : "flex items-start justify-between gap-2"}>
         <p className="text-base font-semibold text-gray-900">
           <span className="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-blue-50 text-xs font-bold text-blue-800">
             {step}
           </span>
           {name}
         </p>
-        <span className={`inline-flex shrink-0 items-center gap-1 text-xs font-medium ${color}`}>
+        <span className={`inline-flex items-center gap-1 text-xs font-medium ${compact ? "" : "shrink-0"} ${color}`}>
           <Icon aria-hidden="true" size={12} />
           {status.text}
         </span>
       </div>
-      <p className="mt-2 text-sm text-gray-700">{question}</p>
-      <p className="mt-3 text-xs text-gray-500">{meta.join(" · ")}</p>
+      {compact ? (
+        <p className="mt-1 text-xs text-gray-700">{question}</p>
+      ) : (
+        <>
+          <p className="mt-2 text-sm text-gray-700">{question}</p>
+          <p className="mt-3 text-xs text-gray-500">{meta.join(" · ")}</p>
+        </>
+      )}
     </Link>
   );
 }

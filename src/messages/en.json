@@ -671,6 +671,13 @@
   },
   "reports": {
     "title": "Reports",
+    "hub": {
+      "summary": "In short",
+      "trend": "{name} by semester: {values}.",
+      "weakest": "Weakest subjects",
+      "weakestNote": "The subjects with the lowest pass % in any semester. Each cell shows the pass %, with the number of students under it. A darker red means a lower pass %.",
+      "openAnalysis": "Open the full result analysis"
+    },
     "asOf": "As of {date}",
     "noDate": "Data date not available",
     "jumpOverview": "Overview",
