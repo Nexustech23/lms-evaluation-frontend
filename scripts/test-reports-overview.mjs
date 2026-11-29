@@ -145,3 +145,32 @@ test("English, Hindi and Bengali contain the same dashboard labels", () => {
     assert.ok(Object.values(local.reports.executive).every((value) => typeof value === "string" && value.length));
   }
 });
+
+
+test("a change from the previous semester is an arrow, a signed number and a colour that follows what is good", () => {
+  const data = fixture();
+  let html = render(data);
+  assert.match(html, /class="delta delta_good"[^>]*>[^]*?\+3\.2 pp/);
+  assert.match(html, /class="delta delta_good"[^>]*>[^]*?\+0\.14</);
+  assert.match(html, /vs Semester 5/);
+  assert.match(html, /Up 3\.2 percentage points, vs Semester 5/);
+  data.tiles.pass_percent = tile(70, 120, { previous: 72.5 });
+  html = render(data);
+  assert.match(html, /class="delta delta_bad"[^>]*>[^]*?-2\.5 pp/);
+  assert.match(html, /Down 2\.5 percentage points/);
+});
+
+test("no change, a low-number group and an unfair comparison stay neutral or silent", () => {
+  const data = fixture();
+  data.tiles.pass_percent = tile(70, 120, { previous: 70 });
+  data.tiles.average_cgpa = tile(7.5, 120, { previous: 7.2, state: "low_n" });
+  let html = render(data);
+  assert.match(html, /delta_flat[^>]*>[^]*?0 pp/);
+  assert.match(html, /delta_flat[^>]*>[^]*?\+0\.3</);
+  assert.doesNotMatch(html, /delta_good|delta_bad/);
+  data.tiles.pass_percent = tile(70, 120, { previous: 60, previous_mixes_batches: true });
+  data.tiles.average_cgpa = tile(7.5, 120, { previous: null });
+  html = render(data);
+  assert.doesNotMatch(html, /class="delta /);
+  assert.deepEqual({ ...ui.deltaBadge(tile(5, 10, { previous: 7 }), { higherIsBetter: false }) }, { diff: -2, direction: "down", tone: "good" });
+});
