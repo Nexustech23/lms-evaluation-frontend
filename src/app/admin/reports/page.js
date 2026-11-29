@@ -41,6 +41,7 @@ const ATTENTION_PARAM = { low_pass_programmes: "view=programmes", at_risk: "segm
 
 function ReportsHome() {
   const t = useTranslations("reports");
+  const bv = useTranslations("byView");
   const locale = useLocale();
   const { user } = useContext(AuthContext);
 
@@ -343,6 +344,14 @@ function ReportsHome() {
               question={t("catalogue.attainmentQuestion")}
               status={{ tone: "info", text: t("catalogue.statusCompute") }}
               meta={[t("catalogue.forAdmin"), t("catalogue.aggregates")]}
+            />
+            <CatalogueCard
+              step={5}
+              href="/admin/reports/by-view"
+              name={bv("title")}
+              question={bv("intro")}
+              status={{ tone: "info", text: t("catalogue.statusCompute") }}
+              meta={[t("catalogue.forAdmin"), t("catalogue.names")]}
             />
           </div>
         </div>
