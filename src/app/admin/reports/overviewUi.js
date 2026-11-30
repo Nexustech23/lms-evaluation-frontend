@@ -3,8 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, CheckCircle2, Minus } from "lucide-react";
-import { Bar, BarChart, CartesianGrid, Cell, LabelList, Line, LineChart, ReferenceLine,
+import { ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, ChartNoAxesCombined, CheckCircle2, Minus } from "lucide-react";
+import { Bar, BarChart, CartesianGrid, Cell, LabelList, Line, LineChart,
   ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import styles from "./overview.module.css";
 
@@ -20,18 +20,10 @@ const REPORTS = [
 ];
 const PATHS = Object.fromEntries(REPORTS.map(([key, , path]) => [key, `/admin/reports/${path}`]));
 const EXTRA = { low_pass_programmes: "view=programmes", at_risk: "segment=at-risk" };
-const MARK = "#58748e", FAIL = "#b96058", GRID = "#e8edf3";
-const TICK = { fontSize: 12, fill: "#687588" };
-const TOOLTIP = { border: "1px solid #e5e9ef", borderRadius: 6, fontSize: 12 };
+const MARK = "#456a94", FAIL = "#b96058", GRID = "#e7dfd6";
+const TICK = { fontSize: 12, fill: "#627184" };
+const TOOLTIP = { border: "1px solid #e7d7c7", borderRadius: 8, fontSize: 13 };
 export const present = (value) => typeof value === "number" && Number.isFinite(value);
-
-function SubjectTick({ x, y, payload }) {
-  const name = String(payload?.value || "");
-  return <g transform={`translate(${x},${y})`}><title>{name}</title>
-    <text textAnchor="end" dy={4} fill={TICK.fill} fontSize={TICK.fontSize}>
-      {name.length > 17 ? `${name.slice(0, 16)}…` : name}
-    </text></g>;
-}
 
 export function reportHref(key, query = "", extra = "") {
   return PATHS[key] ? `${PATHS[key]}${query}${extra ? `${query ? "&" : "?"}${extra}` : ""}` : null;
@@ -103,6 +95,7 @@ function OverviewFilters({ data, selection }) {
   const { programme, batch, semester, update } = selection;
   const batches = filters.batches.filter((item) => !programme || item.programme_id === programme);
   return <section className={styles.filterBar} aria-label={t("executive.filters")}>
+    <h2 className={styles.overviewTab}><ChartNoAxesCombined size={17} aria-hidden="true" />{t("executive.overviewTab")}</h2>
     <div className={styles.filterFields}>
       <label>{t("filters.programme")}<select aria-label={t("filters.programme")} value={programme} onChange={(event) => {
         const value = event.target.value;
@@ -207,24 +200,18 @@ export function ReportsDashboard({ data, analysis, requestedScope, analysisLoadi
             dot={{ r: 4, fill: "#fff", strokeWidth: 2 }} activeDot={{ r: 6 }} connectNulls={false} isAnimationActive={false} />
         </LineChart></ResponsiveContainer>
       </OverviewChart>
-      <OverviewChart id="subject-performance" title={t("executive.subjectPerformance")} subtitle={t("executive.lowestFirst")}
-        tag={scope.semester ? t("chart.gradesSemester", { n: scope.semester }) : undefined}
-        rows={subjects.map((subject) => [subject.name, pct(subject.pass_pct), num(subject.appeared)])}
-        columns={[t("resultAnalysis.col.subject"), t("chart.passPercent"), t("chart.appeared")]}
-        emptyText={unavailable} link={reportHref("result-analysis", query, "view=subjects")}
-        footer={present(target) && subjects.length ? t("executive.subjectTarget", { value: num(target) }) : undefined}>
-        <ResponsiveContainer width="100%" height="100%"><BarChart data={subjects} layout="vertical" margin={{ top: 8, right: 42, bottom: 4, left: 0 }}>
-          <CartesianGrid horizontal={false} stroke={GRID} />
-          <XAxis type="number" domain={[0, 100]} tick={TICK} tickLine={false} axisLine={false} tickFormatter={(value) => `${value}%`} />
-          <YAxis type="category" dataKey="name" width={118} tick={<SubjectTick />} tickLine={false} axisLine={false} />
-          <Tooltip contentStyle={TOOLTIP} formatter={(value) => [pct(value), t("chart.passPercent")]} />
-          {present(target) && <ReferenceLine x={target} stroke="#94a3b8" strokeDasharray="4 4" />}
-          <Bar dataKey="pass_pct" maxBarSize={12} radius={[0, 3, 3, 0]} isAnimationActive={false}>
-            {subjects.map((subject) => <Cell key={subject.name} fill={present(target) && subject.pass_pct < target ? "#c8883e" : MARK} />)}
-            <LabelList dataKey="pass_pct" position="right" fontSize={11} formatter={pct} />
-          </Bar>
-        </BarChart></ResponsiveContainer>
-      </OverviewChart>
+      <section className={`${styles.panel} ${styles.attentionPanel}`} aria-labelledby="reports-attention">
+        <div className={styles.panelHeading}><div><h2 id="reports-attention">{t("attention.title")}</h2>
+          <p>{t("executive.attentionNote")}</p></div><span className={styles.tag}>{num(attention.length)}</span></div>
+        <ul className={styles.tasks}>{attention.map((item) => <li key={item.key}>
+          <span className={styles.taskCount}>{num(item.count)}</span>
+          <p>{t(`attention.${item.key}`, { count: num(item.count), of: num(item.of), target: num(rules.pass_target_percent), names: (item.names || []).join(", ") })}</p>
+          {reportHref(item.report) && <Link href={reportHref(item.report, query, EXTRA[item.key])}>
+            {t("attention.view")}<ArrowRight size={14} aria-hidden="true" /></Link>}
+        </li>)}</ul>
+        {!attention.length && <p className={styles.allClear}>{data.attention?.all_clear && <CheckCircle2 size={18} aria-hidden="true" />}
+          {data.attention?.all_clear ? t("attention.allClear") : t("executive.noActions")}</p>}
+      </section>
     </div>
     {analysisFailed && <div className={styles.inlineError} role="alert">{t("executive.subjectsError")}
       <button type="button" onClick={onRetry}>{t("state.retry")}</button></div>}
@@ -245,23 +232,35 @@ export function ReportsDashboard({ data, analysis, requestedScope, analysisLoadi
           </Bar>
         </BarChart></ResponsiveContainer>
       </OverviewChart>
-      <section className={styles.panel} aria-labelledby="reports-attention">
-        <div className={styles.panelHeading}><div><h2 id="reports-attention">{t("attention.title")}</h2>
-          <p>{t("executive.attentionNote")}</p></div><span className={styles.tag}>{num(attention.length)}</span></div>
-        <ul className={styles.tasks}>{attention.map((item) => <li key={item.key}>
-          <span className={styles.taskCount}>{num(item.count)}</span>
-          <p>{t(`attention.${item.key}`, { count: num(item.count), of: num(item.of), target: num(rules.pass_target_percent), names: (item.names || []).join(", ") })}</p>
-          {reportHref(item.report) && <Link href={reportHref(item.report, query, EXTRA[item.key])}>
-            {t("attention.view")}<ArrowRight size={14} aria-hidden="true" /></Link>}
-        </li>)}</ul>
-        {!attention.length && <p className={styles.allClear}>{data.attention?.all_clear && <CheckCircle2 size={18} aria-hidden="true" />}
-          {data.attention?.all_clear ? t("attention.allClear") : t("executive.noActions")}</p>}
+      <section className={styles.panel} aria-labelledby="subject-performance-title">
+        <div className={styles.panelHeading}><div><h2 id="subject-performance-title">{t("executive.subjectPerformance")}</h2>
+          <p>{t("executive.lowestFirst")}</p></div>
+          {scope.semester && <span className={styles.tag}>{t("chart.gradesSemester", { n: scope.semester })}</span>}</div>
+        {subjects.length ? <div className={styles.subjectTableWrap}><table className={styles.subjectTable}>
+          <caption className="sr-only">{t("executive.subjectPerformance")}</caption>
+          <thead><tr><th scope="col">{t("resultAnalysis.col.subject")}</th>
+            <th scope="col">{t("chart.passPercent")}</th><th scope="col">{t("chart.appeared")}</th></tr></thead>
+          <tbody>{subjects.map((subject) => <tr key={subject.name}>
+            <th scope="row">{subject.name}</th>
+            <td><span className={styles.subjectRate}>
+              <span className={styles.subjectTrack} aria-hidden="true"><span
+                className={present(target) && subject.pass_pct < target ? styles.belowTarget : undefined}
+                style={{ width: `${Math.max(0, Math.min(100, subject.pass_pct))}%` }} /></span>
+              <strong>{pct(subject.pass_pct)}</strong></span></td>
+            <td>{num(subject.appeared)}</td></tr>)}</tbody>
+        </table></div> : <p className={styles.chartEmpty}>{unavailable}</p>}
+        <div className={styles.chartFooter}><Link href={reportHref("result-analysis", query, "view=subjects")}
+          aria-label={`${t("attention.view")} ${t("executive.subjectPerformance")}`}>
+          {t("attention.view")}<ArrowUpRight size={13} aria-hidden="true" /></Link></div>
+        {present(target) && subjects.length > 0 && <p className={styles.chartNote}>{t("executive.subjectTarget", { value: num(target) })}</p>}
       </section>
     </div>
     <nav className={styles.library} aria-label={t("catalogue.title")}><h2>{t("executive.explore")}</h2>
       {REPORTS.map(([key, label]) => <Link href={reportHref(key, query)} key={key}>
-        {key === "backlog-at-risk" ? t("backlog.title", { label: data.labels?.backlog || t("tile.backlogs") }) : t(`catalogue.${label}`)}
-        <ArrowUpRight size={12} aria-hidden="true" /></Link>)}
+        <span className={styles.reportName}>
+          {key === "backlog-at-risk" ? t("backlog.title", { label: data.labels?.backlog || t("tile.backlogs") }) : t(`catalogue.${label}`)}
+          <ArrowUpRight size={14} aria-hidden="true" /></span>
+        <span className={styles.reportDescription}>{t(`catalogue.${label.replace(/Name$/, "Question")}`)}</span></Link>)}
     </nav>
     <details className={styles.definitions}><summary>{t("definitions.title")}</summary><ul>
       <li>{t("definitions.pass")}</li><li>{t("definitions.cgpa")}</li>

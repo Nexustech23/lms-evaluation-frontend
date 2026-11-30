@@ -5,6 +5,7 @@ import axios from "axios";
 import { useTranslations } from "next-intl";
 import { AuthContext } from "@/app/AuthContext";
 import { COLLEGE, instituteTypeOf } from "@/institute/instituteKind";
+import { RefreshCw } from "lucide-react";
 import LocaleSwitcher from "@/components/LocaleSwitcher";
 import { useScope, scopeParams } from "./scope";
 import { ReportsDashboard, OverviewSkeleton } from "./overviewUi";
@@ -14,6 +15,29 @@ import styles from "./overview.module.css";
 // selection's figures under new filter labels while its request is running.
 export function overviewRequestKey(userId, scope) {
   return JSON.stringify([userId, scope.programme || "", scope.batch || "", scope.semester || ""]);
+}
+
+export function ReportsHeader({ institute, semester, refreshDisabled, onRefresh }) {
+  const t = useTranslations("reports");
+  const name = institute || t("executive.workspace");
+  const initials = name.trim().split(/\s+/).slice(0, 2).map((word) => word[0]).join("").toLocaleUpperCase();
+  return <>
+    <header className={styles.header}>
+      <div className={styles.identity}>
+        <span className={styles.seal} aria-hidden="true">{initials}</span>
+        <p className={styles.breadcrumb}><span className={styles.institute}>{name}</span>
+          <span className={styles.separator} aria-hidden="true">/</span><span>{t("title")}</span></p>
+      </div>
+      <div className={styles.headerActions}>
+        <div className={styles.reportingPeriod}><span>{t("executive.reportingPeriod")}</span>
+          <strong>{semester ? `${t("filters.semester")} ${semester}` : t("filters.latest")}</strong></div>
+        <LocaleSwitcher showLabel />
+        <button type="button" onClick={onRefresh} disabled={refreshDisabled} className={styles.refresh}>
+          <RefreshCw size={14} aria-hidden="true" />{t("executive.refresh")}</button>
+      </div>
+    </header>
+    <div className={styles.pageHeading}><h1>{t("executive.title")}</h1><p>{t("executive.subtitle")}</p></div>
+  </>;
 }
 
 function ReportsHome() {
@@ -51,13 +75,8 @@ function ReportsHome() {
   const accent = /^#[\da-f]{6}$/i.test(user?.color || "") ? user.color : "#ed790a";
   return (
     <div className={styles.root} style={{ "--reports-accent": accent }}>
-      <header className={styles.header}>
-        <div><p className={styles.breadcrumb}>{current?.data?.stamp?.institute || t("executive.workspace")} / {t("title")}</p>
-          <h1>{t("executive.title")}</h1></div>
-        <div className={styles.headerActions}><LocaleSwitcher showLabel />
-          <button type="button" onClick={retry} disabled={!enabled || !current || current.loading || current.analysisLoading}
-            className={styles.refresh}>{t("executive.refresh")}</button></div>
-      </header>
+      <ReportsHeader institute={current?.data?.stamp?.institute} semester={current?.data?.scope?.semester}
+        onRefresh={retry} refreshDisabled={!enabled || !current || current.loading || current.analysisLoading} />
       {!enabled || current?.error === "college" ? <div className={styles.message}>{t("state.collegeOnly")}</div>
         : current?.error ? <div className={styles.message} role="alert"><p>{t("state.error")}</p>
           <button type="button" onClick={retry} className={styles.refresh}>{t("state.retry")}</button></div>
