@@ -1175,6 +1175,7 @@
       "results": "परिणाम",
       "noFlag": "सहायता संकेत नहीं",
       "nameUnavailable": "नाम उपलब्ध नहीं",
+      "notLinked": "इस बैच से जुड़ा नहीं है",
       "enrollment": "नामांकन: {value}",
       "throughSemester": "सेमेस्टर {semester} तक",
       "outOfTen": "10 में से",

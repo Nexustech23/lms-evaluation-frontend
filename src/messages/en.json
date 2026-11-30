@@ -1193,6 +1193,7 @@
       "results": "Results",
       "noFlag": "No support flag",
       "nameUnavailable": "Name unavailable",
+      "notLinked": "Not linked to this batch",
       "enrollment": "Enrollment: {value}",
       "throughSemester": "Through semester {semester}",
       "outOfTen": "out of 10",
