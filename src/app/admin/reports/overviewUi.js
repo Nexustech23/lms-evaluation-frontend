@@ -259,19 +259,16 @@ export function ReportsDashboard({ data, analysis, requestedScope, analysisLoadi
     </div>
     <nav className={styles.library} aria-label={t("catalogue.title")}><h2>{t("executive.explore")}</h2>
       {REPORTS.map(([key, label]) => <Link href={reportHref(key, query)} key={key}>
-<<<<<<< HEAD
-        {key === "backlog-at-risk"
-          ? t("backlog.title", { label: data.labels?.backlog || t("tile.backlogs") })
-          : key === "by-view"
-            ? bv("title")
-            : t(`catalogue.${label}`)}
-        <ArrowUpRight size={12} aria-hidden="true" /></Link>)}
-=======
         <span className={styles.reportName}>
-          {key === "backlog-at-risk" ? t("backlog.title", { label: data.labels?.backlog || t("tile.backlogs") }) : t(`catalogue.${label}`)}
+          {key === "backlog-at-risk"
+            ? t("backlog.title", { label: data.labels?.backlog || t("tile.backlogs") })
+            : key === "by-view"
+              ? bv("title")
+              : t(`catalogue.${label}`)}
           <ArrowUpRight size={14} aria-hidden="true" /></span>
-        <span className={styles.reportDescription}>{t(`catalogue.${label.replace(/Name$/, "Question")}`)}</span></Link>)}
->>>>>>> ec2f77ff3f810f6b063b90099bed85cdafd2351d
+        <span className={styles.reportDescription}>
+          {key === "by-view" ? bv("intro") : t(`catalogue.${label.replace(/Name$/, "Question")}`)}
+        </span></Link>)}
     </nav>
     <details className={styles.definitions}><summary>{t("definitions.title")}</summary><ul>
       <li>{t("definitions.pass")}</li><li>{t("definitions.cgpa")}</li>
