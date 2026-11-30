@@ -143,7 +143,39 @@ test("English, Hindi and Bengali contain the same dashboard labels", () => {
     const local = JSON.parse(readFileSync(new URL(`../src/messages/${locale}.json`, import.meta.url), "utf8"));
     assert.deepEqual(Object.keys(local.reports.executive).sort(), keys);
     assert.ok(Object.values(local.reports.executive).every((value) => typeof value === "string" && value.length));
+    assert.ok(local.reports.executive.reportingPeriod.codePointAt(0) > 127, `${locale} labels retain their script`);
   }
+});
+
+test("the ribbon uses the returned institute and semester, with honest loading fallbacks", () => {
+  const page = load("../src/app/admin/reports/page.js", {
+    "axios": {}, "@/app/AuthContext": { AuthContext: React.createContext(null) },
+    "@/institute/instituteKind": {}, "@/components/LocaleSwitcher": () => null,
+    "./scope": {}, "./overviewUi": ui,
+  });
+  const header = (props) => renderToStaticMarkup(React.createElement(page.ReportsHeader, props));
+  const html = header({ institute: "Demo University", semester: 5, refreshDisabled: true, onRefresh() {} });
+  assert.equal((html.match(/Demo University/g) || []).length, 1);
+  assert.match(html, /Reporting period/);
+  assert.match(html, /Semester 5/);
+  assert.match(html, /disabled=""/);
+  assert.match(html, /<h1>Academic performance<\/h1>/);
+  const loading = header({ refreshDisabled: true, onRefresh() {} });
+  assert.match(loading, /Institute workspace/);
+  assert.doesNotMatch(loading, /Demo University|Semester 5|2026|SAMPLE DATA|DESIGN PREVIEW/);
+});
+
+test("the subject table preserves full names and real zeroes while excluding suppressed subjects", () => {
+  const subjects = analysis();
+  subjects.subjects[0].name = "A complete course name that should remain readable";
+  subjects.subjects[0].pass_pct = 0;
+  const html = render(fixture(), subjects);
+  assert.match(html, /<th scope="row">A complete course name that should remain readable<\/th>/);
+  assert.match(html, /<strong>0%<\/strong>/);
+  assert.match(html, /class="belowTarget"/);
+  assert.doesNotMatch(html, /Private group/);
+  assert.match(html, /view=subjects/);
+  assert.match(html, /Amber bars mark subjects below the report&#x27;s 60% pass target/);
 });
 
 
