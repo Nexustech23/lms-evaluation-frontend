@@ -17,6 +17,7 @@ const REPORTS = [
   ["scorecard", "scorecardName", "scorecard"],
   ["packs", "packsName", "evidence-packs"],
   ["digest", "digestName", "weekly-summary"],
+  ["by-view", "byViewName", "by-view"],
 ];
 const PATHS = Object.fromEntries(REPORTS.map(([key, , path]) => [key, `/admin/reports/${path}`]));
 const EXTRA = { low_pass_programmes: "view=programmes", at_risk: "segment=at-risk" };
@@ -133,6 +134,7 @@ export function OverviewSkeleton({ label }) {
 
 export function ReportsDashboard({ data, analysis, requestedScope, analysisLoading, analysisFailed, onRetry }) {
   const t = useTranslations("reports");
+  const bv = useTranslations("byView");
   const locale = useLocale();
   const nf = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
   const num = (value) => present(value) ? nf.format(value) : "—";
@@ -260,7 +262,11 @@ export function ReportsDashboard({ data, analysis, requestedScope, analysisLoadi
     </div>
     <nav className={styles.library} aria-label={t("catalogue.title")}><h2>{t("executive.explore")}</h2>
       {REPORTS.map(([key, label]) => <Link href={reportHref(key, query)} key={key}>
-        {key === "backlog-at-risk" ? t("backlog.title", { label: data.labels?.backlog || t("tile.backlogs") }) : t(`catalogue.${label}`)}
+        {key === "backlog-at-risk"
+          ? t("backlog.title", { label: data.labels?.backlog || t("tile.backlogs") })
+          : key === "by-view"
+            ? bv("title")
+            : t(`catalogue.${label}`)}
         <ArrowUpRight size={12} aria-hidden="true" /></Link>)}
     </nav>
     <details className={styles.definitions}><summary>{t("definitions.title")}</summary><ul>
