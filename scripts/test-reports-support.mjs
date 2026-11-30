@@ -64,3 +64,12 @@ test("all three languages have the same student support keys and preserve substi
     }
   }
 });
+
+test("a student who cannot be matched shows the roll number and why the name is missing", () => {
+  const unmatched = { ...data.students.items[0], student_id: "ECE23006", roll_no: "ECE23006", enrollment_no: null, name: null };
+  const html = render({ data: { ...data, students: { total: 1, items: [unmatched] } } });
+  assert.match(html, /Name unavailable/);
+  assert.match(html, /Not linked to this batch/);
+  assert.match(html, /ECE23006/);
+  assert.doesNotMatch(render(), /Not linked to this batch/);
+});

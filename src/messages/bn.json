@@ -1166,6 +1166,7 @@
       "results": "ফলাফল",
       "noFlag": "সহায়তা সংকেত নেই",
       "nameUnavailable": "নাম উপলব্ধ নয়",
+      "notLinked": "এই ব্যাচের সাথে যুক্ত নয়",
       "enrollment": "নথিভুক্তি: {value}",
       "throughSemester": "সেমেস্টার {semester} পর্যন্ত",
       "outOfTen": "10-এর মধ্যে",
