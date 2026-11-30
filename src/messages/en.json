@@ -1294,5 +1294,188 @@
       "busy": "Preparing...",
       "failed": "The file could not be created."
     }
+  },
+  "byView": {
+    "title": "Outcome Attainment by View",
+    "intro": "Six ways to see how far course outcomes (CO) and programme outcomes (PO/PSO) were attained.",
+    "settingsLink": "Settings: Direct / Indirect weights and sections",
+    "names": "Names students",
+    "aggregates": "Counts and averages only",
+    "views": {
+      "student": {
+        "name": "Student-wise",
+        "question": "How far did each student attain every CO and PO in a course?"
+      },
+      "section": {
+        "name": "Section-wise",
+        "question": "How do the sections of a course compare?"
+      },
+      "course": {
+        "name": "Course-wise",
+        "question": "How far was each CO and PO attained in a course, for everyone and for only the students who passed?"
+      },
+      "program": {
+        "name": "Program-wise",
+        "question": "What is each student's final PO across all courses, weighted by credits?"
+      },
+      "batch": {
+        "name": "Batch-wise",
+        "question": "How do batches compare on the PO attainment of students who completed?"
+      },
+      "average": {
+        "name": "Course and program averages",
+        "question": "What are the averages of students who passed or completed, with exact counts?"
+      }
+    },
+    "filters": {
+      "programme": "Programme",
+      "batch": "Batch",
+      "semester": "Semester",
+      "course": "Course",
+      "section": "Section",
+      "all": "All",
+      "choose": "Select...",
+      "reset": "Reset"
+    },
+    "need": {
+      "course": "Choose a course to see this report.",
+      "programme": "Choose a programme to see this report."
+    },
+    "state": {
+      "loading": "Loading...",
+      "error": "The report could not be loaded.",
+      "retry": "Retry",
+      "collegeOnly": "Outcome attainment reports are available for colleges only.",
+      "noFilters": "There is nothing to report on yet. Courses appear here once they have exams."
+    },
+    "empty": "No results for this selection.",
+    "export": {
+      "csv": "Download CSV",
+      "pdf": "Download PDF",
+      "busy": "Preparing...",
+      "failed": "The file could not be created.",
+      "note": "Downloads match what is on screen."
+    },
+    "col": {
+      "roll": "Roll no",
+      "enrollment": "Enrollment no",
+      "name": "Name",
+      "section": "Section",
+      "grade": "Grade",
+      "result": "Result",
+      "students": "Students",
+      "passed": "Passed",
+      "failed": "Failed",
+      "unknown": "Unknown",
+      "passPercent": "Pass %",
+      "type": "Type",
+      "code": "Code",
+      "allStudents": "All students",
+      "passedOnly": "Passed only",
+      "studentsPassed": "Students (passed)",
+      "cohortLevel": "Cohort level",
+      "aboveComparison": "% at or above comparison",
+      "targetMet": "Target met",
+      "courses": "Courses",
+      "failedCourses": "Failed courses",
+      "completed": "Completed",
+      "basis": "Basis",
+      "batch": "Batch",
+      "years": "Years",
+      "completion": "Completion %",
+      "credits": "Credits",
+      "course": "Course",
+      "level": "Level (0-3)",
+      "achievement": "Achievement %"
+    },
+    "result": {
+      "passed": "Passed",
+      "failed": "Failed",
+      "unknown": "Unknown"
+    },
+    "yes": "Yes",
+    "no": "No",
+    "basis": {
+      "flag": "Set on student",
+      "derived": "Derived"
+    },
+    "summary": {
+      "students": "Students",
+      "passed": "Passed",
+      "passPercent": "Pass %",
+      "completed": "Completed",
+      "completion": "Completion %",
+      "courses": "Courses",
+      "sections": "Sections",
+      "batches": "Batches"
+    },
+    "chart": {
+      "viewData": "View data",
+      "hideData": "Hide data",
+      "studentsPo": "Average PO % of these students",
+      "bySection": "Average PO % by section",
+      "allVsPassed": "PO %: all students and students who passed",
+      "byBatch": "Average PO % of completed students, by batch",
+      "programAvg": "Average PO % of completed students",
+      "all": "All students",
+      "passedOnly": "Passed only",
+      "percent": "Percent"
+    },
+    "type": {
+      "co": "CO",
+      "po": "PO"
+    },
+    "warn": {
+      "title": "Please note",
+      "unmatched": "{n} answer sheet(s) could not be matched to a student record. They are still counted, by their id.",
+      "duplicates": "{n} student(s) had two answer sheets in one exam. Only the first was used.",
+      "pending_review": "{name}: a faculty review is still open.",
+      "no_data": "{name}: no answer sheets yet.",
+      "no_matrix": "{name}: no CO-PO matrix, so no PO values."
+    },
+    "weights": "Direct {direct}% and Indirect {indirect}% ({source})",
+    "source": {
+      "default": "default",
+      "institute": "institute setting",
+      "programme": "programme setting"
+    },
+    "definitions": {
+      "title": "How this report is worked out",
+      "co": "A student's CO % is the exam-weight-weighted mean of marks obtained / maximum for that CO. It is not banded.",
+      "po": "A student's PO % = sum(CO % x CO-PO weight) / sum(CO-PO weight), over the COs the student has a result for. The 0-3 level is PO % x 3 / 100.",
+      "indirect": "A course-exit survey result is blended with the Direct result by the saved weights. A CO with no survey result is 100% Direct.",
+      "passed": "Passed means the course grade is not U, F, AB or FAIL. A student with no result at all is Unknown, which is not a failure. Pass % = passed / (passed + failed).",
+      "cohort": "Cohort level: the share of students at or above the programme's comparison % decides a band from 0 to 3, the same rule as the per-course Excel report.",
+      "program": "Final PO = sum(PO % in a course x its credits) / sum(credits), over the courses where that PO is mapped.",
+      "completed": "Completed: the flag on the student when one was set, otherwise a student with results and no failed course."
+    },
+    "settings": {
+      "title": "By View settings",
+      "weightsTitle": "Direct and Indirect weights",
+      "weightsNote": "How exam marks (Direct) and the course-exit survey (Indirect) are blended. A course with no survey is always 100% Direct.",
+      "applyTo": "Apply to",
+      "institute": "Whole institute",
+      "direct": "Direct %",
+      "indirect": "Indirect %",
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved.",
+      "reset": "Use the institute weights",
+      "sumError": "Direct and Indirect must add up to 100.",
+      "inForce": "In force: Direct {direct}% and Indirect {indirect}% ({source}).",
+      "failed": "Could not save. Please try again.",
+      "sectionsTitle": "Assign sections",
+      "sectionsNote": "Pick a course, then paste one student per line as: enrollment number, section. Leave the section empty to clear it. Only students already enrolled in the course are changed.",
+      "sectionsPlaceholder": "EN2021001, A\nEN2021002, B",
+      "assign": "Apply sections",
+      "assigned": "{n} student(s) updated.",
+      "notApplied": "Not applied:",
+      "reasons": {
+        "not_found": "no such student",
+        "ambiguous": "more than one student has this number",
+        "not_enrolled": "not enrolled in this course"
+      },
+      "noLines": "Add at least one line."
+    }
   }
 }
