@@ -77,7 +77,7 @@ function ResultAnalysis() {
   const view = VIEWS.includes(scope.view) ? scope.view : "overview";
   const setView = (next) => scope.update({ view: next === "overview" ? "" : next });
   const { busy, failed: exportFailed, run } = useDownload();
-  const download = (kind) => run(kind, `/api/reports/result-analysis/${kind === "pdf" ? "pdf" : "export"}`, scopeParams(scope), kind === "pdf" ? "result-analysis.pdf" : "result-analysis.xlsx");
+  const download = (kind) => run(kind, `/api/reports/result-analysis/${kind === "pdf" ? "pdf" : "export"}`, { ...scopeParams(scope), report_id: data?.report_id }, kind === "pdf" ? "result-analysis.pdf" : "result-analysis.xlsx");
 
   const shell = (children) => (
     <ReportsFrame title={t("catalogue.resultAnalysisName")}>{children}</ReportsFrame>

@@ -3,10 +3,13 @@
 // The scope (programme, batch, semester) every Reports page shares. It lives in the address, so a link, a refresh or the
 // back button shows the same numbers, and a tile on the dashboard opens its report with the same scope.
 
-import { useEffect, useState } from "react";
-import axios from "axios";
+import { useContext, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
+
+import { AuthContext } from "@/app/AuthContext";
+import { loadReportView } from "@/lib/reportViews";
+import { downloadReportResponse } from "@/lib/reportExports";
 
 import styles from "./overview.module.css";
 
@@ -49,14 +52,27 @@ export function scopeParams({ programme, batch, semester, segment }) {
 }
 
 // Downloads a file the server builds for the scope (Excel or PDF). `busy` holds which kind is being prepared.
-export function useDownload() {
+export function useDownload(selectionKey = "") {
+  const { user } = useContext(AuthContext);
+  const pathname = usePathname(), search = useSearchParams();
+  const downloadKey = JSON.stringify([user?.id || user?._id || user?.email,
+    user?.institute_id || user?.instituteId, pathname, search.toString(), selectionKey]);
+  const request = useRef(null);
   const [busy, setBusy] = useState("");
   const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    setBusy(""); setFailed(false);
+    return () => { request.current?.abort(); };
+  }, [downloadKey]);
   const run = async (kind, path, params, fallbackName) => {
+    request.current?.abort();
+    const controller = new AbortController();
+    request.current = controller;
     setBusy(kind);
     setFailed(false);
     try {
-      const res = await axios.get(path, { params, responseType: "blob", withCredentials: true });
+      const res = await downloadReportResponse(path, params, controller.signal);
+      if (controller.signal.aborted || request.current !== controller) return;
       const url = URL.createObjectURL(res.data);
       const link = document.createElement("a");
       link.href = url;
@@ -66,49 +82,43 @@ export function useDownload() {
       link.remove();
       URL.revokeObjectURL(url);
     } catch {
-      setFailed(true);
+      if (!controller.signal.aborted && request.current === controller) setFailed(true);
     } finally {
-      setBusy("");
+      if (request.current === controller) setBusy("");
     }
   };
   return { busy, failed, run };
 }
 
-// Loads one report for the scope. `failed` is "college" when the API says reports are for colleges only, else "error".
-// The last answer stays on screen while a new scope loads, so the page does not jump.
+// A response belongs to one signed-in account, institution and scope.
 export function useReportData(path, { programme, batch, semester, segment }, enabled = true) {
-  const [data, setData] = useState(null);
-  const [failed, setFailed] = useState(null);
-  const [refreshing, setRefreshing] = useState(false);
+  const { user } = useContext(AuthContext);
+  const [response, setResponse] = useState(null);
   const [attempt, setAttempt] = useState(0);
-
+  const manual = useRef(false);
+  const baseKey = JSON.stringify([user?.id || user?._id || user?.email,
+    user?.institute_id || user?.instituteId, path, programme, batch, semester, segment]);
+  const key = `${baseKey}:${attempt}`;
   useEffect(() => {
     if (!enabled) return undefined;
-    let cancelled = false;
-    setRefreshing(true);
-    setFailed(null);
-    const params = {};
-    if (programme) params.programme = programme;
-    if (batch) params.batch = batch;
-    if (semester) params.semester = semester;
-    if (segment) params.segment = segment;
-    axios
-      .get(path, { params, withCredentials: true })
-      .then((res) => {
-        if (!cancelled) setData(res.data);
-      })
-      .catch((err) => {
-        if (!cancelled) setFailed(err?.response?.status === 403 ? "college" : "error");
-      })
-      .finally(() => {
-        if (!cancelled) setRefreshing(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [enabled, path, programme, batch, semester, segment, attempt]);
-
-  return { data, failed, refreshing, retry: () => setAttempt((n) => n + 1) };
+    const controller = new AbortController();
+    const patch = value => { if (!controller.signal.aborted) setResponse(previous => ({
+      ...(previous?.baseKey === baseKey ? previous : {}), key, baseKey, ...value,
+    })); };
+    const params = scopeParams({ programme, batch, semester, segment });
+    patch({ refreshing: true, failed: null });
+    const rebuild = manual.current;
+    manual.current = false;
+    loadReportView(path, params, controller.signal, {
+      rebuild,
+      onSnapshot: data => patch({ data, refreshing: true }),
+    }).then(data => patch({ data, refreshing: false }))
+      .catch(err => patch({ failed: err?.response?.status === 403 ? "college" : "error", refreshing: false }));
+    return () => controller.abort();
+  }, [enabled, key, baseKey, path, programme, batch, semester, segment, attempt]);
+  const current = enabled && response?.baseKey === baseKey ? response : null;
+  return { data: current?.data || null, failed: current?.key === key ? current.failed : null,
+    refreshing: enabled && (current?.key !== key || current.refreshing), retry: () => { manual.current = true; setAttempt(n => n + 1); } };
 }
 
 // The scope bar: three choices, the scope in words, and a way back to the latest. `filters` and `scope` come from the API.
