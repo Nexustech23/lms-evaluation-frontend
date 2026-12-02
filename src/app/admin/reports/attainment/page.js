@@ -1,285 +1,119 @@
 "use client";
 
-// CO / PO Attainment: how far the course outcomes (CO) and programme outcomes (PO) were attained, rolled up by programme and
-// by batch, with every course listed. The CO numbers are worked out the same way as the per-course Excel report. A course
-// that cannot be worked out is listed with the reason and left out of the roll-ups, never counted as zero. No student is named.
-
-import { Suspense, useContext, useMemo } from "react";
+import { Suspense, useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useLocale, useTranslations } from "next-intl";
-
+import { useTranslations } from "next-intl";
+import { RefreshCw } from "lucide-react";
 import { AuthContext } from "@/app/AuthContext";
 import { COLLEGE, instituteTypeOf } from "@/institute/instituteKind";
-import { Bar, BarChart, CartesianGrid, Cell, LabelList, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import ReportsFrame from "../reportsFrame";
-import { ANCHOR, ChartCard, FAIL, Skeleton, Tile } from "../reportsUi";
-import { ScopeBar, scopeParams, useDownload, useReportData, useScope } from "../scope";
-
-const dash = (value) => (value === null || value === undefined || value === "" ? "-" : value);
-// A darker cell is a higher level; the number and the level are always printed, so colour is never the only cue.
-const TINT = ["bg-white", "bg-blue-50", "bg-blue-100", "bg-blue-200"];
-const tint = (level) => TINT[Math.min(3, Math.max(0, Math.floor(level ?? 0)))];
-
-function Panel({ title, note, children }) {
-  return (
-    <section className="rounded-2xl bg-white p-4 shadow-lg">
-      <h2 className="text-base font-semibold text-gray-900">{title}</h2>
-      {note && <p className="mt-1 text-xs text-gray-500">{note}</p>}
-      <div className="mt-3 overflow-x-auto" tabIndex={0} role="region" aria-label={title}>{children}</div>
-    </section>
-  );
-}
-
-function PoTable({ firstColumn, groups, poCodes, t, nf }) {
-  return (
-    <table className="w-full min-w-[520px] text-sm">
-      <thead>
-        <tr className="border-b border-gray-200 text-left text-gray-600">
-          <th scope="col" className="py-2 pr-3 font-semibold">{firstColumn}</th>
-          <th scope="col" className="py-2 pr-3 text-right font-semibold">{t("col.courses")}</th>
-          <th scope="col" className="py-2 pr-3 text-right font-semibold">{t("col.attained")}</th>
-          {poCodes.map((po) => (
-            <th key={po} scope="col" className="py-2 px-2 text-center font-semibold">{po}</th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {groups.map((g) => (
-          <tr key={g.id} className="border-b border-gray-100">
-            <th scope="row" className="py-2 pr-3 text-left font-medium text-gray-900">{dash(g.name)}</th>
-            <td className="py-2 pr-3 text-right tabular-nums">{nf.format(g.subjects)}</td>
-            <td className="py-2 pr-3 text-right tabular-nums">{nf.format(g.co_attained)} / {nf.format(g.co_total)}</td>
-            {poCodes.map((po) => {
-              const v = g.po[po];
-              return (
-                <td key={po} className={`py-2 px-2 text-center tabular-nums ${v ? tint(v.level) : ""}`}>
-                  {v ? (
-                    <>
-                      <span className="font-medium text-gray-900">{nf.format(v.percent)}%</span>
-                      <span className="block text-xs text-gray-600">{t("heat.level", { value: nf.format(v.level) })}</span>
-                    </>
-                  ) : (
-                    <span className="text-gray-400">-</span>
-                  )}
-                </td>
-              );
-            })}
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
+import LocaleSwitcher from "@/components/LocaleSwitcher";
+import { readAttainmentStream } from "@/lib/attainmentStream";
+import { scopeParams, useScope, ScopeBar, useDownload } from "../scope";
+import { AttainmentDashboard } from "./attainmentUi";
+import overview from "../overview.module.css";
+import styles from "./attainment.module.css";
 
 function Attainment() {
-  const t = useTranslations("reports");
-  const a = useTranslations("reports.attainment");
-  const locale = useLocale();
-  const { user } = useContext(AuthContext);
-  const scope = useScope();
-  const isCollege = instituteTypeOf(user) === COLLEGE;
-  const { data, failed, refreshing, retry } = useReportData("/api/reports/attainment", scope, isCollege);
-  const nf = useMemo(() => new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }), [locale]);
-
+  const { user } = useContext(AuthContext), scope = useScope();
+  const t = useTranslations("reports"), a = useTranslations("reports.attainmentDashboard");
+  const enabled = instituteTypeOf(user) === COLLEGE;
+  const [response, setResponse] = useState(null), [attempt, setAttempt] = useState(0), [expired, setExpired] = useState(false);
+  const sequence = useRef(0), manual = useRef(null), observedRevision = useRef(null);
+  const lastReport = useRef(null);
   const { busy, failed: exportFailed, run } = useDownload();
-  const download = (kind) => run(kind, `/api/reports/attainment/${kind === "pdf" ? "pdf" : "export"}`, scopeParams(scope), kind === "pdf" ? "co-po-attainment.pdf" : "co-po-attainment.xlsx");
-
-  const shell = (children) => (
-    <ReportsFrame title={t("catalogue.attainmentName")}>{children}</ReportsFrame>
-  );
-  const message = (text, withRetry) => (
-    <div className="rounded-2xl bg-white p-8 text-center shadow-lg">
-      <p className="font-semibold text-gray-900">{text}</p>
-      {withRetry && (
-        <button type="button" onClick={retry} className="mt-3 rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800">
-          {t("state.retry")}
-        </button>
-      )}
-    </div>
-  );
-
-  if (!isCollege || failed === "college") return shell(message(t("state.collegeOnly")));
-  if (failed === "error" && !data) return shell(message(t("state.error"), true));
-  if (!data) {
-    return shell(
-      <div role="status" aria-live="polite">
-        <span className="sr-only">{t("state.loading")}</span>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {Array.from({ length: 4 }, (_, i) => (
-            <Skeleton key={i} className="h-28" />
-          ))}
-        </div>
-        <Skeleton className="mt-4 h-72" />
-      </div>
-    );
-  }
-
-  const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(data.generated_at));
-  const counts = data.counts;
-  const overall = data.overall;
-  const leftOut = (counts.no_data || 0) + (counts.pending_review || 0) + (counts.no_targets || 0);
-  const computed = !data.too_many && counts.computed > 0;
-  const fixNote = (status) => (status === "ok" ? null : a(`fix.${status}`));
-  // One bar per programme outcome across every course worked out. The target line is the institute's own target for programme
-  // outcome attainment; with none set there is no line and no gap is claimed. A bar below the target is also said in words.
-  const poTarget = data.po_target ?? null;
-  const poBars = data.po_codes.filter((po) => overall?.po?.[po]).map((po) => ({ po, percent: overall.po[po].percent }));
-  const below = (value) => poTarget !== null && value < poTarget;
-
-  return shell(
-    <>
-      <div className="rounded-2xl bg-white px-4 py-3 text-gray-900 shadow-lg">
-        <nav aria-label="breadcrumb" className="text-sm">
-          <Link href={`/admin/reports${scope.query}`} className="underline-offset-2 hover:underline">{t("title")}</Link>
-          <span aria-hidden="true"> › </span>
-          <span aria-current="page">{t("catalogue.attainmentName")}</span>
-        </nav>
-        <h1 className="mt-1 text-2xl font-bold">{t("catalogue.attainmentName")}</h1>
-        <p className="text-sm text-gray-700">{a("question")}</p>
-      </div>
-
-      <ScopeBar filters={data.filters} scope={data.scope} programme={scope.programme} batch={scope.batch}
-        semester={scope.semester} update={scope.update} allSemesters />
-
-      <div className="flex flex-wrap items-center justify-end gap-3 rounded-2xl bg-white px-3 py-2 text-sm text-gray-900 shadow-lg">
-        <span>{a("export.note")}</span>
-        <button type="button" onClick={() => download("excel")} disabled={busy !== "" || !computed}
-            className="rounded-lg border border-gray-300 bg-white px-4 py-2 font-semibold text-gray-900 shadow hover:bg-gray-100 disabled:opacity-60">
-            {busy === "excel" ? a("export.busy") : a("export.button")}
-          </button>
-          <button type="button" onClick={() => download("pdf")} disabled={busy !== "" || !computed}
-            className="rounded-lg border border-gray-300 bg-white px-4 py-2 font-semibold text-gray-900 shadow hover:bg-gray-100 disabled:opacity-60">
-            {busy === "pdf" ? t("pdf.busy") : t("pdf.button")}
-          </button>
-      </div>
-      {exportFailed && <p role="alert" className="rounded-2xl bg-white p-3 text-sm text-red-700 shadow-lg">{t("pdf.failed")}</p>}
-
-      <div className={refreshing ? "opacity-70 transition-opacity" : "transition-opacity"} aria-busy={refreshing}>
-        {failed === "error" && (
-          <div className="mb-4 rounded-2xl bg-white p-3 text-sm text-gray-900 shadow-lg">
-            {t("state.error")} <button type="button" onClick={retry} className="font-medium text-blue-700 underline">{t("state.retry")}</button>
-          </div>
-        )}
-
-        {data.too_many ? (
-          <p className="rounded-2xl bg-white p-4 text-sm text-gray-900 shadow-lg" role="status">
-            {a("tooMany", { n: nf.format(data.subjects_in_scope), limit: nf.format(data.limit) })}
-          </p>
-        ) : (
-          <>
-            {/* ---- summary strip ---- */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              <Tile label={a("summary.inScope")} value={nf.format(counts.in_scope)} />
-              <Tile label={a("summary.computed")} value={counts.in_scope ? nf.format(counts.computed) : null} reason={a("empty")}
-                lines={[a("summary.ofN", { n: nf.format(counts.in_scope) }), a("summary.withPo", { n: nf.format(counts.with_po) })]} />
-              <Tile label={a("summary.cos")} value={overall && overall.co_total ? `${nf.format(Math.round((overall.co_attained / overall.co_total) * 100))}%` : null}
-                reason={a("empty")} lines={overall && overall.co_total ? [a("summary.coLine", { attained: nf.format(overall.co_attained), total: nf.format(overall.co_total) })] : []}
-                help={a("definitions.co")} helpLabel={t("state.helpLabel", { label: a("summary.cos") })} />
-              <Tile label={a("summary.leftOut")} value={counts.in_scope ? nf.format(leftOut) : null}
-                help={a("definitions.left")} helpLabel={t("state.helpLabel", { label: a("summary.leftOut") })}
-                lines={counts.no_matrix ? [`${a("status.no_matrix")}: ${nf.format(counts.no_matrix)}`] : []} />
-            </div>
-
-            {counts.in_scope === 0 || counts.computed === 0 ? (
-              <p className="mt-4 rounded-2xl bg-white p-4 text-sm text-gray-700 shadow-lg">{a("empty")}</p>
-            ) : null}
-
-            <div className="mt-4 space-y-4">
-              {poBars.length > 0 && (
-                <ChartCard title={a("chart.title")}
-                  note={`${a("chart.note")} · ${poTarget === null ? a("chart.noTarget") : a("chart.target", { value: nf.format(poTarget) })}`}
-                  finding={data.findings?.po} height={Math.max(220, poBars.length * 34 + 40)}
-                  viewLabel={t("chart.viewData")} hideLabel={t("chart.hideData")}
-                  columns={[a("chart.po"), a("chart.percent")]}
-                  rows={poBars.map((b) => [b.po, `${nf.format(b.percent)}%${below(b.percent) ? ` (${a("chart.belowTarget")})` : ""}`])}>
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={poBars} layout="vertical" margin={{ top: 4, right: 40, bottom: 4, left: 8 }}>
-                      <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#e5e7eb" />
-                      <XAxis type="number" domain={[0, 100]} tickFormatter={(v) => `${v}%`} tick={{ fontSize: 12 }} />
-                      <YAxis type="category" dataKey="po" width={56} tick={{ fontSize: 12 }} />
-                      <Tooltip formatter={(v) => [`${nf.format(v)}%`, a("chart.percent")]} />
-                      {poTarget !== null && <ReferenceLine x={poTarget} stroke="#6b7280" strokeDasharray="4 4" />}
-                      <Bar dataKey="percent" isAnimationActive={false} minPointSize={2}>
-                        {poBars.map((b) => <Cell key={b.po} fill={below(b.percent) ? FAIL : ANCHOR} />)}
-                        <LabelList dataKey="percent" position="right" formatter={(v) => `${nf.format(v)}%`} fontSize={12} />
-                      </Bar>
-                    </BarChart>
-                  </ResponsiveContainer>
-                </ChartCard>
-              )}
-              {data.programmes.length > 0 && (
-                <Panel title={a("section.programmes")} note={a("heat.note")}>
-                  <PoTable firstColumn={a("col.programme")} groups={data.programmes} poCodes={data.po_codes} t={a} nf={nf} />
-                </Panel>
-              )}
-              {data.batches.length > 0 && (
-                <Panel title={a("section.batches")} note={a("heat.note")}>
-                  <PoTable firstColumn={a("col.batch")} groups={data.batches} poCodes={data.po_codes} t={a} nf={nf} />
-                </Panel>
-              )}
-
-              {data.subjects.length > 0 && (
-                <Panel title={a("section.courses")}>
-                  <table className="w-full min-w-[640px] text-sm">
-                    <thead>
-                      <tr className="border-b border-gray-200 text-left text-gray-600">
-                        {[a("col.course"), a("col.code"), a("col.programme"), a("col.batch"), a("col.semester"), a("col.status"), a("col.cos")].map((c) => (
-                          <th key={c} scope="col" className="py-2 pr-3 font-semibold">{c}</th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {data.subjects.map((s) => (
-                        <tr key={s.id} className="border-b border-gray-100 align-top">
-                          <th scope="row" className="py-2 pr-3 text-left font-medium text-gray-900">{dash(s.name)}</th>
-                          <td className="py-2 pr-3 text-gray-700">{dash(s.code)}</td>
-                          <td className="py-2 pr-3 text-gray-700">{dash(s.programme)}</td>
-                          <td className="py-2 pr-3 text-gray-700">{dash(s.batch)}</td>
-                          <td className="py-2 pr-3 text-gray-700">{dash(s.semester)}</td>
-                          <td className="py-2 pr-3 text-gray-700">
-                            <span className="font-medium">{a(`status.${s.status}`)}</span>
-                            {fixNote(s.status) && <span className="mt-0.5 block text-xs text-gray-500">{fixNote(s.status)}</span>}
-                          </td>
-                          <td className="py-2 pr-3 text-gray-700">
-                            {s.co.length === 0 ? "-" : s.co.map((c) => (
-                              <span key={c.code} className="mr-3 inline-block whitespace-nowrap">
-                                <span className="font-medium">{c.code}</span> {nf.format(c.score)}/{nf.format(c.target)}{" "}
-                                <span className="text-xs text-gray-500">({c.attained ? a("co.attained") : a("co.notAttained")})</span>
-                              </span>
-                            ))}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </Panel>
-              )}
-            </div>
-          </>
-        )}
-
-        <details className="mt-4 rounded-2xl bg-white p-4 text-sm text-gray-700 shadow-lg">
-          <summary className="cursor-pointer font-semibold text-gray-900">{a("definitions.title")}</summary>
-          <ul className="mt-2 list-disc space-y-1 pl-5">
-            <li>{a("definitions.co")}</li>
-            <li>{a("definitions.po")}</li>
-            <li>{a("definitions.rollup")}</li>
-            <li>{a("definitions.left")}</li>
-            <li>{a("definitions.limits")}</li>
-          </ul>
-        </details>
-
-        <p className="mt-4 inline-block rounded-lg bg-white px-3 py-1 text-xs text-gray-800 shadow">{t("dataCheck.generated", { date })}</p>
-      </div>
-    </>
-  );
+  const requestKey = JSON.stringify([user?.id || user?._id || user?.email, scope.programme, scope.batch, scope.semester, attempt,
+    user?.institute_id || user?.instituteId || user?.institute_name || null]);
+  useEffect(() => {
+    if (!enabled) return;
+    const controller = new AbortController();
+    const parts = JSON.parse(requestKey);
+    const params = new URLSearchParams(scopeParams({ programme: parts[1], batch: parts[2], semester: parts[3] }));
+    setExpired(false);
+    const scopeKey = JSON.stringify([parts[0], parts[5], ...parts.slice(1, 4)]);
+    if (manual.current === `${scopeKey}:${parts[4]}`) params.set("refresh", "true");
+    setResponse(previous => ({ key: requestKey, scopeKey, loading: true,
+      ...(previous?.scopeKey === scopeKey ? { data: previous.data } : {}) }));
+    fetch(`/api/reports/attainment/stream?${params}`, { credentials: "include", signal: controller.signal, headers: { Accept: "text/event-stream" } })
+      .then(res => readAttainmentStream(res, (type, value) => {
+        if (controller.signal.aborted) return;
+        setResponse(previous => ({ ...(previous?.key === requestKey ? previous : {}), key: requestKey,
+          scopeKey, ...(type === "complete" || type === "snapshot" ? { data: value, loading: type !== "complete" }
+            : { progress: { ...(previous?.key === requestKey ? previous.progress : {}), ...value }, loading: true }) }));
+      }, controller.signal))
+      .catch(error => { if (!controller.signal.aborted) setResponse(previous => ({
+        ...(previous?.key === requestKey ? previous : {}), key: requestKey, loading: false, error: error.message === "college" ? "college" : "error",
+      })); });
+    return () => controller.abort();
+  }, [enabled, requestKey]);
+  const current = response?.key === requestKey ? response : null, data = current?.data;
+  lastReport.current = current;
+  const selection = JSON.parse(requestKey);
+  const selectionKey = JSON.stringify([selection[0], selection[5], ...selection.slice(1, 4)]);
+  useEffect(() => {
+    if (!enabled) return;
+    const controller = new AbortController();
+    let timer;
+    observedRevision.current = null;
+    const check = async () => {
+      let request, timeout;
+      const abort = () => request?.abort();
+      try {
+        const shown = lastReport.current;
+        if (!shown?.data || shown.loading || shown.scopeKey !== selectionKey || document.visibilityState === "hidden") return;
+        request = new AbortController();
+        controller.signal.addEventListener("abort", abort);
+        timeout = setTimeout(abort, 5000);
+        const result = await fetch(`/api/reports/attainment/freshness?${new URLSearchParams(scopeParams(scope))}`, {
+          credentials: "include", signal: request.signal, cache: "no-store" });
+        if (!result.ok) return;
+        const status = await result.json();
+        if (controller.signal.aborted || lastReport.current?.loading) return;
+        if (shown.error && observedRevision.current === status.source_revision && !status.updating) return;
+        if (status.updating || status.source_revision !== shown.data.snapshot?.source_revision || status.report_id !== shown.data.report_id) {
+          observedRevision.current = status.source_revision;
+          setAttempt(++sequence.current);
+        }
+      } catch { /* Keep the completed report available during a temporary connection failure. */ }
+      finally {
+        clearTimeout(timeout);
+        controller.signal.removeEventListener("abort", abort);
+        if (!controller.signal.aborted) timer = setTimeout(check, 15000);
+      }
+    };
+    timer = setTimeout(check, 15000);
+    return () => { controller.abort(); clearTimeout(timer); };
+  }, [enabled, selectionKey]);
+  useEffect(() => {
+    if (!data?.expires_at) return;
+    const timer = setTimeout(() => setExpired(true), Math.max(0, Date.parse(data.expires_at) - Date.now()));
+    return () => clearTimeout(timer);
+  }, [data]);
+  const progress = current?.progress, preparing = !data && !current?.error;
+  const refresh = () => {
+    const parts = JSON.parse(requestKey), next = ++sequence.current;
+    manual.current = `${JSON.stringify([parts[0], parts[5], ...parts.slice(1, 4)])}:${next}`;
+    observedRevision.current = data?.snapshot?.source_revision ?? null;
+    setAttempt(next);
+  };
+  const download = kind => { if (!data?.report_id || expired) return;
+    run(kind, `/api/reports/attainment/${kind === "pdf" ? "pdf" : "export"}`, { ...scopeParams(scope), report_id: data.report_id }, `co-po-attainment.${kind === "pdf" ? "pdf" : "xlsx"}`);
+  };
+  const institute = data?.stamp?.institute || progress?.stamp?.institute || user?.fullName || t("executive.workspace");
+  const accent = /^#[\da-f]{6}$/i.test(user?.color || "") ? user.color : "#ee7d29";
+  return <div className={overview.root} style={{ "--reports-accent": accent }}>
+    <header className={overview.header}><div className={overview.identity}><span className={overview.seal} aria-hidden="true">{institute.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("")}</span><p className={overview.breadcrumb}><strong className={overview.institute}>{institute}</strong><span aria-hidden="true">/</span><Link href={`/admin/reports${scope.query}`}>{t("title")}</Link><span aria-hidden="true">/</span><span>{t("catalogue.attainmentName")}</span></p></div>
+      <div className={overview.headerActions}><LocaleSwitcher showLabel /><button type="button" className={overview.refresh} onClick={refresh} disabled={!enabled || preparing || current?.loading}><RefreshCw size={14} aria-hidden="true" />{t("executive.refresh")}</button></div></header>
+    <div className={styles.content}><div className={styles.heading}><p className={styles.eyebrow}>{a("eyebrow")}</p><h1>{a("title")}</h1><p>{a("subtitle")}</p></div>
+      {!enabled || current?.error === "college" ? <p className={styles.panel}>{t("state.collegeOnly")}</p> : <>
+        {(data || progress?.filters) && <div className={styles.scope}><ScopeBar filters={(data || progress).filters} scope={(data || progress).scope} programme={scope.programme} batch={scope.batch} semester={scope.semester} update={scope.update} allSemesters /></div>}
+        {data && current?.loading && <p className={styles.panel} role="status" aria-live="polite">{a("updatingSaved")}{progress?.total !== undefined ? ` · ${a("processed", { done: progress.processed || 0, total: progress.total })}` : ""}</p>}
+        {data && current?.error && <p className={styles.panel} role="alert">{a("updateFailedSaved")}</p>}
+        {current?.error && !data ? <div className={styles.panel} role="alert"><h2>{a("failedTitle")}</h2><p>{a("failedNote")}</p><button className={styles.button} onClick={refresh}>{t("state.retry")}</button></div>
+          : preparing ? <section className={styles.panel} aria-label={a("calculating")}><div className={styles.progressHeading}><h2>{a("calculating")}</h2><strong>{progress?.total !== undefined ? a("processed", { done: progress.processed, total: progress.total }) : t("state.loading")}</strong></div><progress max={Math.max(1, progress?.total || 1)} value={progress?.processed || 0} aria-label={a("calculating")} /><p role="status" aria-live="polite">{a("processingNote")}</p></section>
+            : data && <AttainmentDashboard key={requestKey} data={data} download={download} busy={busy} expired={expired} refresh={refresh} />}
+        {exportFailed && <p className={styles.panel} role="alert">{a("exportFailed")}</p>}
+      </>}
+    </div></div>;
 }
 
-export default function AttainmentPage() {
-  // useSearchParams needs a Suspense boundary above it.
-  return (
-    <Suspense fallback={null}>
-      <Attainment />
-    </Suspense>
-  );
-}
+export default function AttainmentPage() { return <Suspense fallback={null}><Attainment /></Suspense>; }

@@ -159,7 +159,7 @@ function Scorecard() {
 
       <div className="flex flex-wrap items-center justify-end gap-3 rounded-2xl bg-white px-3 py-2 text-sm text-gray-900 shadow-lg">
         <Link href={`/admin/reports/evidence-packs${scope.query}`} className="font-medium text-blue-800 underline underline-offset-2">{s("issueAsPack")}</Link>
-        <button type="button" onClick={() => run("pdf", "/api/reports/scorecard/pdf", scopeParams(scope), "committee-scorecard.pdf")}
+        <button type="button" onClick={() => run("pdf", "/api/reports/scorecard/pdf", { ...scopeParams(scope), report_id: data.report_id }, "committee-scorecard.pdf")}
           disabled={busy !== ""} className="rounded-lg border border-gray-300 bg-white px-4 py-2 font-semibold text-gray-900 shadow hover:bg-gray-100 disabled:opacity-60">
           {busy === "pdf" ? t("pdf.busy") : t("pdf.button")}
         </button>

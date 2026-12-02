@@ -137,7 +137,7 @@ function DataCheck() {
         semester={scope.semester} update={scope.update} />
 
       <div className="flex flex-wrap items-center justify-end gap-3 rounded-2xl bg-white px-3 py-2 text-sm text-gray-900 shadow-lg">
-        <button type="button" onClick={() => run("pdf", "/api/reports/data-check/pdf", scopeParams(scope), "data-check.pdf")}
+        <button type="button" onClick={() => run("pdf", "/api/reports/data-check/pdf", { ...scopeParams(scope), report_id: data.report_id }, "data-check.pdf")}
           disabled={busy !== "" || !data.checks_ran}
           className="rounded-lg border border-gray-300 bg-white px-4 py-2 font-semibold text-gray-900 shadow hover:bg-gray-100 disabled:opacity-60">
           {busy === "pdf" ? t("pdf.busy") : t("pdf.button")}

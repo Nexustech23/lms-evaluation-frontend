@@ -1,7 +1,7 @@
 "use client";
 
-import { Suspense, useContext, useEffect, useState } from "react";
-import axios from "axios";
+import { Suspense, useContext, useEffect, useRef, useState } from "react";
+import { loadReportView } from "@/lib/reportViews";
 import { useTranslations } from "next-intl";
 import { AuthContext } from "@/app/AuthContext";
 import { COLLEGE, instituteTypeOf } from "@/institute/instituteKind";
@@ -46,9 +46,10 @@ function ReportsHome() {
   const scope = useScope();
   const { programme, batch, semester } = scope;
   const [attempt, setAttempt] = useState(0);
+  const manual = useRef(false);
   const [response, setResponse] = useState(null);
   const enabled = instituteTypeOf(user) === COLLEGE;
-  const requestKey = `${overviewRequestKey(user?.id || user?._id || user?.email, scope)}:${attempt}`;
+  const requestKey = `${overviewRequestKey(user?.id || user?._id || user?.email, scope)}:${user?.institute_id || user?.instituteId || ""}:${attempt}`;
 
   useEffect(() => {
     if (!enabled) return undefined;
@@ -61,28 +62,35 @@ function ReportsHome() {
         }), key: requestKey, ...value,
       }));
     };
-    axios.get("/api/reports/overview", { params, withCredentials: true, signal: controller.signal })
-      .then(({ data }) => patch({ data, loading: false }))
+    const rebuild = manual.current;
+    manual.current = false;
+    loadReportView("/api/reports/overview", params, controller.signal, { rebuild,
+      onSnapshot: data => patch({ data, loading: true }) })
+      .then(data => patch({ data, loading: false }))
       .catch((error) => patch({ error: error?.response?.status === 403 ? "college" : "error", loading: false }));
-    axios.get("/api/reports/result-analysis", { params, withCredentials: true, signal: controller.signal })
-      .then(({ data }) => patch({ analysis: data, analysisLoading: false }))
+    loadReportView("/api/reports/result-analysis", params, controller.signal, { rebuild,
+      onSnapshot: analysis => patch({ analysis, analysisLoading: true }) })
+      .then(analysis => patch({ analysis, analysisLoading: false }))
       .catch(() => patch({ analysisError: true, analysisLoading: false }));
     return () => controller.abort();
   }, [enabled, requestKey, programme, batch, semester, attempt]);
 
   const current = response?.key === requestKey ? response : null;
-  const retry = () => setAttempt((value) => value + 1);
+  const analysesMatch = current?.data?.snapshot?.source_revision === current?.analysis?.snapshot?.source_revision;
+  const retry = () => { manual.current = true; setAttempt((value) => value + 1); };
   const accent = /^#[\da-f]{6}$/i.test(user?.color || "") ? user.color : "#ed790a";
   return (
     <div className={styles.root} style={{ "--reports-accent": accent }}>
       <ReportsHeader institute={current?.data?.stamp?.institute} semester={current?.data?.scope?.semester}
         onRefresh={retry} refreshDisabled={!enabled || !current || current.loading || current.analysisLoading} />
       {!enabled || current?.error === "college" ? <div className={styles.message}>{t("state.collegeOnly")}</div>
-        : current?.error ? <div className={styles.message} role="alert"><p>{t("state.error")}</p>
+        : current?.error && !current?.data ? <div className={styles.message} role="alert"><p>{t("state.error")}</p>
           <button type="button" onClick={retry} className={styles.refresh}>{t("state.retry")}</button></div>
           : !current?.data ? <OverviewSkeleton label={t("state.loading")} />
-            : <ReportsDashboard data={current.data} analysis={current.analysis} requestedScope={scope}
-              analysisLoading={current.analysisLoading} analysisFailed={current.analysisError} onRetry={retry} />}
+            : <>{current.error && <div className={styles.message} role="alert"><p>{t("state.error")}</p>
+              <button type="button" onClick={retry} className={styles.refresh}>{t("state.retry")}</button></div>}
+              <ReportsDashboard data={current.data} analysis={analysesMatch ? current.analysis : null} requestedScope={scope}
+              analysisLoading={current.analysisLoading} analysisFailed={current.analysisError || (!current.analysisLoading && !analysesMatch)} onRetry={retry} /></>}
     </div>
   );
 }
