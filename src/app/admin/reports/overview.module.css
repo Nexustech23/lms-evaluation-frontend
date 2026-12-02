@@ -184,9 +184,10 @@
   .subjectTable th:last-child { width: 23%; }
   .library > a { padding: 12px; }
 }
-/* Keep the shared sidebar's mobile layout correction local to Reports overview. */
+/* Keep the shared sidebar's layout containment consistent for Reports overview. */
+:global([data-reports-overview="true"]):has(.root) > :global(.overflow-y-auto) { min-height: 0; min-width: 0; height: 100%; }
 @media(max-width:767px) {
   :global([data-reports-overview="true"]):has(.root) > :global(.sidebar-scroll) { display: none; }
-  :global([data-reports-overview="true"]):has(.root) > :global(.overflow-y-auto) { min-height: 0; width: 100%; }
+  :global([data-reports-overview="true"]):has(.root) > :global(.overflow-y-auto) { width: 100%; }
 }
 @media(prefers-reduced-motion:reduce) { .skeleton { animation: none; } .metric { transition: none; } }
