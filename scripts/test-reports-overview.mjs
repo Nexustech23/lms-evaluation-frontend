@@ -30,6 +30,8 @@ function load(path, overrides = {}) {
   const sandboxModule = { exports: {} };
   const mockRequire = (name) => {
     if (name in overrides) return overrides[name];
+    // These rendering/key tests never fetch; request behavior has its own suite.
+    if (name === "@/lib/reportViews") return { loadReportView() { throw new Error("Unexpected report request in rendering test"); } };
     if (name.endsWith(".css")) return { __esModule: true, default: new Proxy({}, { get: (_, key) => String(key) }) };
     if (name === "next-intl") return { useLocale: () => "en", useTranslations: translate };
     if (name === "next/link") return { __esModule: true,
