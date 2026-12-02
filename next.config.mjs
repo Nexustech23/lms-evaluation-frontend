@@ -13,6 +13,8 @@ const nextConfig = {
   // container cold-start; no runtime behaviour change. Deploy runs
   // `node .next/standalone/server.js` with .next/static + public copied in.
   output: "standalone",
+  // Isolate offline verification builds from an already running local dev app.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
 
   // Pin the tracing root to this project. Without it Next walks up and finds
   // an unrelated lockfile (C:\Users\vc964\package-lock.json), which makes dev
