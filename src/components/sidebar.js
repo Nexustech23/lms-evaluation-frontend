@@ -41,12 +41,15 @@ function darkenColor(hex = "#ff7f10", amount = 0.35) {
 export function SidebarDemo({ children }) {
   const { user, loading } = useContext(AuthContext);
   const pathname = usePathname();
+  const compactReportNav = pathname === "/admin/reports/course-po-matrix";
   const isExamPage =
     pathname.includes("/mocktest/test-yourself/");
   const router = useRouter();
   const t = useTranslations("sidebar");
   const [open, setOpen] = useState(true);
   const [openDropdown, setOpenDropdown] = useState(null);
+
+
 
   const color = user?.color || "#ff7f10";
   // MyCareerGuru (self-learner) uses a fixed blue active state + clean pill geometry
@@ -72,6 +75,14 @@ export function SidebarDemo({ children }) {
     const saved = localStorage.getItem("sidebarExpanded");
     if (saved !== null) setOpen(JSON.parse(saved));
   }, []);
+
+  useEffect(() => {
+    if (!compactReportNav) return;
+    const media = window.matchMedia("(max-width: 1023px)");
+    const collapse = () => { if (media.matches) setOpen(false); };
+    collapse(); media.addEventListener("change", collapse);
+    return () => media.removeEventListener("change", collapse);
+  }, [compactReportNav]);
 
   useEffect(() => {
     localStorage.setItem("sidebarExpanded", JSON.stringify(open));
@@ -107,13 +118,13 @@ export function SidebarDemo({ children }) {
 
   return (
     <div
-      className="flex flex-col md:flex-row w-full h-screen overflow-hidden"
+      className={cn("flex flex-col w-full h-screen overflow-hidden", compactReportNav ? "lg:flex-row" : "md:flex-row")}
       data-reports-overview={pathname?.startsWith("/admin/reports") ? "true" : undefined}
       style={{ backgroundColor: withAlpha(color, 0.12) }}
     >
       {!isExamPage && (
         <Sidebar open={open} setOpen={setOpen}>
-          <SidebarBody className="bg-white flex flex-col h-full overflow-hidden">
+          <SidebarBody compactAtTablet={compactReportNav} className="bg-white flex flex-col h-full overflow-hidden">
             <div className="flex-shrink-0">
               <Logo
                 open={open}
