@@ -50,14 +50,15 @@ export const SidebarBody = (props) => {
   );
 };
 
-export const DesktopSidebar = ({ className, children, ...props }) => {
+export const DesktopSidebar = ({ className, children, compactAtTablet = false, ...props }) => {
   const { open, animate } = useSidebar();
 
   return (
     <>
       <motion.div
         className={cn(
-          "h-full py-4 hidden md:flex md:flex-col overflow-y-auto sidebar-scroll bg-neutral-100 dark:bg-neutral-800 w-[300px] flex-shrink-0",
+          "h-full py-4 overflow-y-auto sidebar-scroll bg-neutral-100 dark:bg-neutral-800 w-[300px] flex-shrink-0",
+          compactAtTablet ? "hidden lg:flex lg:flex-col" : "hidden md:flex md:flex-col",
           className,
 
         )}
@@ -97,13 +98,13 @@ export const DesktopSidebar = ({ className, children, ...props }) => {
   );
 };
 
-export const MobileSidebar = ({ className, children, ...props }) => {
+export const MobileSidebar = ({ className, children, compactAtTablet = false, ...props }) => {
   const { open, setOpen } = useSidebar();
 
   return (
     <>
       <div
-        className="h-10 px-4 py-4 flex flex-row md:hidden items-center justify-between bg-neutral-100 dark:bg-neutral-800 w-full"
+        className={cn("h-10 px-4 py-4 flex flex-row items-center justify-between bg-neutral-100 dark:bg-neutral-800 w-full", compactAtTablet ? "lg:hidden" : "md:hidden")}
         {...props}
       >
         <div className="flex justify-end z-20 w-full">
