@@ -18,12 +18,12 @@ function Body({ data, nf, t }) {
   return (
     <>
       <SummaryStrip items={[[t("summary.students"), nf.format(data.students.length)]]} />
-      <p className="text-xs text-white/90">{t("names")}</p>
+      <p className="text-xs text-[#627184]">{t("names")}</p>
       <PercentChart title={t("chart.studentsPo")} rows={meanPo(data.students, po)} series={[{ key: "value", label: t("chart.percent") }]} nf={nf} t={t} />
       <Panel title={t("views.student.name")}>
         <DataTable empty={t("empty")} numeric={numeric} rows={rows}
           columns={[t("col.name"), t("col.roll"), t("col.enrollment"), t("col.section"), t("col.grade"), t("col.result"),
-            ...co.map((c) => `${c} %`), ...po.map((p) => `${p} % / 0-3`)]} />
+          ...co.map((c) => `${c} %`), ...po.map((p) => `${p} % / 0-3`)]} />
       </Panel>
     </>
   );
