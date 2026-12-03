@@ -1,0 +1,12 @@
+.cards { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.charts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; min-width:0; }
+.chart { list-style:none; padding:0; margin:16px 0 0; max-height:350px; overflow:auto; }
+.chartRow { border-top:1px solid #e6eaf0; padding:12px 0; font-size:.83rem; }
+.rowHeading { display:flex; justify-content:space-between; align-items:baseline; gap:14px; }
+.rowHeading strong { font-weight:600; }.rowHeading small { display:block; font-weight:400; color:#627184; }
+.rowHeading>span { white-space:nowrap; font-variant-numeric:tabular-nums; }
+.track { height:13px; border-radius:4px; background:#edf1f5; overflow:hidden; margin-top:9px; }
+.track>span { display:block; height:100%; background:#456a94; border-radius:4px; }
+.table { min-width:900px; }.facultyScroll { max-height:450px; }.link { color:#315578; text-decoration:underline; text-underline-offset:3px; }
+@media(max-width:1000px) { .cards { grid-template-columns:repeat(2,minmax(0,1fr)); }.charts { grid-template-columns:1fr; } }
+@media(max-width:480px) { .cards { grid-template-columns:1fr; } }
