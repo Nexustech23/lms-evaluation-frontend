@@ -13,7 +13,7 @@ import { Bar, BarChart, CartesianGrid, LabelList, Legend, ResponsiveContainer, T
 
 import { AuthContext } from "@/app/AuthContext";
 import { COLLEGE, instituteTypeOf } from "@/institute/instituteKind";
-import Navbar from "@/components/ui/Navbar";
+import ReportsFrame from "../reportsFrame";
 import { ANCHOR, ChartCard, Skeleton } from "../reportsUi";
 import { useDownload } from "../scope";
 
@@ -101,7 +101,7 @@ export function useJson(path, params, enabled = true) {
 // ---- filters -----------------------------------------------------------------------------------------------------------
 
 const selectClass =
-  "mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700";
+  "mt-1.5 w-full rounded-[7px] border border-[#e6cdb6] bg-[#fffaf4] px-3 py-2 text-sm text-[#20364a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#4779b4]";
 
 export function FilterBar({ filters, scope, show }) {
   const t = useTranslations("byView.filters");
@@ -123,10 +123,10 @@ export function FilterBar({ filters, scope, show }) {
     scope.update(Object.fromEntries(KEYS.map((k) => [k, next[k]])));
   };
   return (
-    <section className="rounded-2xl bg-white p-4 shadow-lg" aria-label={t("programme")}>
+    <section className="rounded-xl border border-[#e8d8c8] bg-white p-4 shadow-[0_8px_22px_rgba(125,74,29,0.03)]" aria-label={t("programme")}>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {show.map((key) => (
-          <label key={key} className="text-sm font-medium text-gray-700">
+          <label key={key} className="text-xs font-medium text-[#5c6873]">
             {t(key)}
             <select className={selectClass} value={scope[key]} onChange={(e) => change(key, e.target.value)}>
               <option value="">{key === "programme" || key === "course" ? t("choose") : t("all")}</option>
@@ -139,7 +139,7 @@ export function FilterBar({ filters, scope, show }) {
       </div>
       {KEYS.some((k) => scope[k]) && (
         <button type="button" onClick={() => scope.update(Object.fromEntries(KEYS.map((k) => [k, ""])))}
-          className="mt-3 rounded px-1 text-sm font-medium text-blue-700 underline-offset-2 hover:underline">
+          className="mt-3 rounded px-1 text-sm font-medium text-[#704b2b] underline underline-offset-4 hover:text-[#20364a]">
           {t("reset")}
         </button>
       )}
@@ -159,9 +159,9 @@ function Warnings({ data }) {
   if (duplicates) notes.push(t("duplicates", { n: duplicates }));
   if (!notes.length) return null;
   return (
-    <section role="status" className="rounded-2xl bg-white p-4 text-sm text-gray-900 shadow-lg">
-      <h2 className="font-semibold">{t("title")}</h2>
-      <ul className="mt-1 list-disc space-y-1 pl-5 text-gray-700">
+    <section role="status" className="rounded-xl border border-[#e3c9aa] bg-[#fff8ed] p-4 text-sm text-[#85521d]">
+      <h2 className="font-semibold text-[#6b3f14]">{t("title")}</h2>
+      <ul className="mt-1 list-disc space-y-1 pl-5">
         {notes.map((n) => <li key={n}>{n}</li>)}
       </ul>
     </section>
@@ -186,15 +186,14 @@ export function ViewShell({ view, definitions, children }) {
   const showing = ready && report.data;
 
   const shell = (body) => (
-    <div className="min-h-screen" style={{ backgroundColor: user?.color || "#ff7f10" }}>
-      <Navbar title={t(`views.${view}.name`)} />
-      <div className="mx-auto max-w-7xl space-y-5 p-4 sm:p-6">{body}</div>
-    </div>
+    <ReportsFrame title={t(`views.${view}.name`)}>
+      <div className="pt-6 space-y-5">{body}</div>
+    </ReportsFrame>
   );
   const message = (text, retry) => (
-    <div className="rounded-2xl bg-white p-8 text-center shadow-lg" role="status">
-      <p className="font-semibold text-gray-900">{text}</p>
-      {retry && <button type="button" onClick={retry} className="mt-3 rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800">{t("state.retry")}</button>}
+    <div className="rounded-xl border border-[#e8d8c8] bg-white p-8 text-center shadow-[0_8px_22px_rgba(125,74,29,0.03)]" role="status">
+      <p className="font-semibold text-[#20364a]">{text}</p>
+      {retry && <button type="button" onClick={retry} className="mt-3 rounded-lg bg-[#253b4f] px-4 py-2 text-sm font-medium text-white hover:bg-[#1b2d3d]">{t("state.retry")}</button>}
     </div>
   );
 
@@ -204,24 +203,24 @@ export function ViewShell({ view, definitions, children }) {
     return shell(<div role="status" aria-live="polite"><span className="sr-only">{t("state.loading")}</span><Skeleton className="h-28" /><Skeleton className="mt-4 h-72" /></div>);
   }
 
-  const button = "rounded-lg bg-white px-4 py-2 font-semibold text-gray-900 shadow hover:bg-gray-100 disabled:opacity-60";
+  const button = "rounded-lg border border-[#e6cdb6] bg-[#fffaf4] px-4 py-2 text-sm font-semibold text-[#20364a] transition-colors hover:border-[#cba37c] hover:bg-white disabled:opacity-50";
   return shell(
     <>
-      <div className="text-white">
-        <nav aria-label="breadcrumb" className="text-sm">
-          <Link href="/admin/reports/by-view" className="underline-offset-2 hover:underline">{t("title")}</Link>
-          <span aria-hidden="true"> › </span>
-          <span aria-current="page">{t(`views.${view}.name`)}</span>
-        </nav>
-        <h1 className="mt-1 text-2xl font-bold">{t(`views.${view}.name`)}</h1>
-        <p className="text-sm text-white/90">{t(`views.${view}.question`)}</p>
+      <div className="border-b border-[#e3cbb4] pb-4">
+        <div className="text-xs font-medium text-[#627184]">
+          <Link href="/admin/reports/by-view" className="text-[#355875] underline underline-offset-3 hover:text-[#20364a]">{t("title")}</Link>
+          <span aria-hidden="true"> / </span>
+          <span>{t(`views.${view}.name`)}</span>
+        </div>
+        <h1 className="mt-1.5 !text-[1.75rem] font-semibold tracking-[-0.6px] text-[#20364a] leading-tight">{t(`views.${view}.name`)}</h1>
+        <p className="mt-1 text-sm text-[#627184]">{t(`views.${view}.question`)}</p>
       </div>
 
       {filters.data.courses.length === 0 ? message(t("state.noFilters")) : (
         <>
           <FilterBar filters={filters.data} scope={scope} show={SHOWS[view]} />
-          <div className="flex flex-wrap items-center justify-end gap-3 text-sm text-white">
-            <span>{t("export.note")}</span>
+          <div className="flex flex-wrap items-center justify-end gap-3 rounded-xl border border-[#e8d8c8] bg-white px-4 py-2.5 text-sm text-[#20364a]">
+            <span className="text-[#627184]">{t("export.note")}</span>
             <button type="button" className={button} disabled={busy !== "" || !showing} onClick={() => download("csv")}>
               {busy === "csv" ? t("export.busy") : t("export.csv")}
             </button>
@@ -229,32 +228,32 @@ export function ViewShell({ view, definitions, children }) {
               {busy === "pdf" ? t("export.busy") : t("export.pdf")}
             </button>
           </div>
-          {exportFailed && <p role="alert" className="rounded-2xl bg-white p-3 text-sm text-red-700 shadow-lg">{t("export.failed")}</p>}
+          {exportFailed && <p role="alert" className="rounded-xl border border-[#e3c9aa] bg-[#fdeceb] p-3 text-sm text-[#a8231b]">{t("export.failed")}</p>}
 
           {!ready ? message(t(`need.${NEEDS[view]}`)) : report.failed === "error" && !report.data ? message(t("state.error"), report.retry) : !report.data ? (
             <div role="status" aria-live="polite"><span className="sr-only">{t("state.loading")}</span><Skeleton className="h-72" /></div>
           ) : (
             <div className={`space-y-4 transition-opacity ${report.refreshing ? "opacity-70" : ""}`} aria-busy={report.refreshing}>
               {report.failed === "error" && (
-                <div className="rounded-2xl bg-white p-3 text-sm text-gray-900 shadow-lg">
-                  {t("state.error")} <button type="button" onClick={report.retry} className="font-medium text-blue-700 underline">{t("state.retry")}</button>
+                <div className="rounded-xl border border-[#e3c9aa] bg-[#fff8ed] p-3 text-sm text-[#85521d]">
+                  {t("state.error")} <button type="button" onClick={report.retry} className="font-semibold underline underline-offset-2">{t("state.retry")}</button>
                 </div>
               )}
               {report.data.weights && (
-                <p className="text-sm text-white/90">
+                <p className="text-xs text-[#627184]">
                   {t("weights", { direct: nf.format(report.data.weights.direct_weight), indirect: nf.format(report.data.weights.indirect_weight),
                     source: t(`source.${report.data.weights.source}`) })}
                 </p>
               )}
               <Warnings data={report.data} />
               {children({ data: report.data, nf, t })}
-              <details className="rounded-2xl bg-white p-4 text-sm text-gray-700 shadow-lg">
-                <summary className="cursor-pointer font-semibold text-gray-900">{t("definitions.title")}</summary>
-                <ul className="mt-2 list-disc space-y-1 pl-5">
+              <details className="rounded-xl border border-[#e8d8c8] bg-white p-4 text-xs text-[#627184]">
+                <summary className="cursor-pointer font-semibold text-[#20364a] text-sm">{t("definitions.title")}</summary>
+                <ul className="mt-2 list-disc space-y-1.5 pl-5">
                   {definitions.map((key) => <li key={key}>{t(`definitions.${key}`)}</li>)}
                 </ul>
               </details>
-              <p className="text-xs text-white/90">
+              <p className="text-xs text-[#627184]">
                 {new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(report.data.generated_at))}
               </p>
             </div>
@@ -269,9 +268,9 @@ export function ViewShell({ view, definitions, children }) {
 
 export function Panel({ title, note, children }) {
   return (
-    <section className="rounded-2xl bg-white p-4 shadow-lg">
-      {title && <h2 className="text-base font-semibold text-gray-900">{title}</h2>}
-      {note && <p className="mt-1 text-xs text-gray-500">{note}</p>}
+    <section className="rounded-xl border border-[#e8d8c8] bg-white p-5 shadow-[0_8px_22px_rgba(125,74,29,0.03)]">
+      {title && <h2 className="text-base font-semibold tracking-[-0.2px] text-[#20364a]">{title}</h2>}
+      {note && <p className="mt-1 text-xs text-[#627184]">{note}</p>}
       <div className="mt-3 overflow-x-auto">{children}</div>
     </section>
   );
@@ -279,23 +278,23 @@ export function Panel({ title, note, children }) {
 
 // `rows` are arrays of cells (text or elements); the first column is the row header; `numeric` columns are right-aligned.
 export function DataTable({ columns, rows, numeric = [], empty }) {
-  if (!rows.length) return <p className="text-sm text-gray-500">{empty}</p>;
+  if (!rows.length) return <p className="text-sm text-[#627184]">{empty}</p>;
   return (
     <table className="w-full min-w-[560px] text-sm">
       <thead>
-        <tr className="border-b border-gray-200 text-left text-gray-600">
+        <tr className="border-b border-[#e8d8c8] text-left text-xs font-medium text-[#627184]">
           {columns.map((c, i) => (
-            <th key={`${c}-${i}`} scope="col" className={`whitespace-nowrap py-2 pr-3 font-semibold ${numeric.includes(i) ? "text-right" : ""}`}>{c}</th>
+            <th key={`${c}-${i}`} scope="col" className={`whitespace-nowrap py-2.5 pr-3 font-semibold ${numeric.includes(i) ? "text-right" : ""}`}>{c}</th>
           ))}
         </tr>
       </thead>
       <tbody>
         {rows.map((row, r) => (
-          <tr key={r} className="border-b border-gray-100 align-top">
+          <tr key={r} className="border-b border-[#f0e6dc] align-top last:border-b-0">
             {row.map((cell, i) => i === 0 ? (
-              <th key={i} scope="row" className="py-2 pr-3 text-left font-medium text-gray-900">{cell}</th>
+              <th key={i} scope="row" className="py-2.5 pr-3 text-left font-medium text-[#20364a]">{cell}</th>
             ) : (
-              <td key={i} className={`py-2 pr-3 text-gray-800 ${numeric.includes(i) ? "text-right tabular-nums" : ""}`}>{cell}</td>
+              <td key={i} className={`py-2.5 pr-3 text-[#20364a] ${numeric.includes(i) ? "text-right tabular-nums" : ""}`}>{cell}</td>
             ))}
           </tr>
         ))}
@@ -348,11 +347,11 @@ export function PercentChart({ title, rows, series, nf, t, note }) {
 
 export function SummaryStrip({ items }) {
   return (
-    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
       {items.map(([label, value]) => (
-        <div key={label} className="rounded-2xl bg-white p-4 shadow-lg">
-          <p className="text-sm font-medium text-gray-600">{label}</p>
-          <p className={`mt-1 text-3xl font-bold ${value === null || value === undefined ? "text-gray-400" : "text-gray-900"}`}>{dash(value)}</p>
+        <div key={label} className="rounded-xl border border-[#e8d8c8] bg-white p-5 shadow-[0_8px_22px_rgba(125,74,29,0.03)]">
+          <p className="text-sm font-medium text-[#596b7b]">{label}</p>
+          <p className={`mt-2 text-[2rem] leading-tight tracking-tight font-semibold tabular-nums ${value === null || value === undefined ? "text-gray-400" : "text-[#20364a]"}`}>{dash(value)}</p>
         </div>
       ))}
     </div>

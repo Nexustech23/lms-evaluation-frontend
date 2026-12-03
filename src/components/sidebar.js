@@ -124,7 +124,7 @@ export function SidebarDemo({ children }) {
     >
       {!isExamPage && (
         <Sidebar open={open} setOpen={setOpen}>
-          <SidebarBody compactAtTablet={compactReportNav} className="bg-white flex flex-col h-full overflow-visible">
+          <SidebarBody compactAtTablet={compactReportNav} className="bg-white flex flex-col h-full overflow-hidden">
             <div className="flex-shrink-0">
               <Logo
                 open={open}
@@ -312,7 +312,7 @@ export function SidebarDemo({ children }) {
       )}
 
       <div
-        className={`overflow-y-auto ${isExamPage ? "w-full" : "flex-1"
+        className={`h-full min-h-0 min-w-0 overflow-y-auto ${isExamPage ? "w-full" : "flex-1"
           }`}
       >
         {children}

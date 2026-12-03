@@ -10,13 +10,13 @@ import { useTranslations } from "next-intl";
 
 import { AuthContext } from "@/app/AuthContext";
 import { COLLEGE, instituteTypeOf } from "@/institute/instituteKind";
-import Navbar from "@/components/ui/Navbar";
+import ReportsFrame from "../../reportsFrame";
 import { Panel, useJson, useNf } from "../byViewUi";
 
 const API = "/api/reports/by-view";
 const input =
-  "mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700";
-const primary = "rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800 disabled:opacity-60";
+  "mt-1.5 w-full rounded-[7px] border border-[#e6cdb6] bg-[#fffaf4] px-3 py-2 text-sm text-[#20364a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#4779b4]";
+const primary = "rounded-lg bg-[#253b4f] px-4 py-2 text-sm font-medium text-white hover:bg-[#1b2d3d] disabled:opacity-60";
 
 const KNOWN_REASONS = ["not_found", "ambiguous", "not_enrolled"]; // anything else is the server's own message (e.g. a bad section)
 
@@ -172,23 +172,22 @@ export default function ByViewSettingsPage() {
   const filters = useJson(`${API}/filters`, {}, isCollege);
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: user?.color || "#ff7f10" }}>
-      <Navbar title={t("settings.title")} />
-      <div className="mx-auto max-w-7xl space-y-5 p-4 sm:p-6">
-        <div className="text-white">
-          <nav aria-label="breadcrumb" className="text-sm">
-            <Link href="/admin/reports/by-view" className="underline-offset-2 hover:underline">{t("title")}</Link>
-            <span aria-hidden="true"> › </span>
-            <span aria-current="page">{t("settings.title")}</span>
-          </nav>
-          <h1 className="mt-1 text-2xl font-bold">{t("settings.title")}</h1>
+    <ReportsFrame title={t("settings.title")}>
+      <div className="pt-6 space-y-5">
+        <div className="border-b border-[#e3cbb4] pb-4">
+          <div className="text-xs font-medium text-[#627184]">
+            <Link href="/admin/reports/by-view" className="text-[#355875] underline underline-offset-3 hover:text-[#20364a]">{t("title")}</Link>
+            <span aria-hidden="true"> / </span>
+            <span>{t("settings.title")}</span>
+          </div>
+          <h1 className="mt-1.5 !text-[1.75rem] font-semibold tracking-[-0.6px] text-[#20364a] leading-tight">{t("settings.title")}</h1>
         </div>
         {!isCollege || filters.failed === "college" ? (
-          <p role="status" className="rounded-2xl bg-white p-8 text-center font-semibold text-gray-900 shadow-lg">{t("state.collegeOnly")}</p>
+          <p role="status" className="rounded-xl border border-[#e8d8c8] bg-white p-8 text-center font-semibold text-[#20364a]">{t("state.collegeOnly")}</p>
         ) : filters.failed === "error" ? (
-          <p role="alert" className="rounded-2xl bg-white p-8 text-center font-semibold text-gray-900 shadow-lg">{t("state.error")}</p>
+          <p role="alert" className="rounded-xl border border-[#e8d8c8] bg-white p-8 text-center font-semibold text-[#20364a]">{t("state.error")}</p>
         ) : !filters.data ? (
-          <p role="status" className="text-white">{t("state.loading")}</p>
+          <p role="status" className="rounded-xl border border-[#e8d8c8] bg-white p-6 text-sm text-[#627184]">{t("state.loading")}</p>
         ) : (
           <>
             <Weights programmes={filters.data.programmes} />
@@ -196,6 +195,6 @@ export default function ByViewSettingsPage() {
           </>
         )}
       </div>
-    </div>
+    </ReportsFrame>
   );
 }

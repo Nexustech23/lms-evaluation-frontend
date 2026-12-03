@@ -21,12 +21,12 @@ function Body({ data, nf, t }) {
         [t("summary.students"), nf.format(data.students.length)], [t("summary.completed"), nf.format(done)],
         [t("summary.courses"), nf.format(data.courses.length)],
       ]} />
-      <p className="text-xs text-white/90">{t("names")}</p>
+      <p className="text-xs text-[#627184]">{t("names")}</p>
       <PercentChart title={t("chart.studentsPo")} rows={meanPo(data.students, po)} series={[{ key: "value", label: t("chart.percent") }]} nf={nf} t={t} />
       <Panel title={t("views.program.name")} note={t("definitions.program")}>
         <DataTable empty={t("empty")} numeric={[3, 4, ...po.map((_, i) => 6 + i)]} rows={rows}
           columns={[t("col.name"), t("col.roll"), t("col.enrollment"), t("col.courses"), t("col.failedCourses"), t("col.completed"),
-            ...po.map((p) => `${p} % / 0-3`)]} />
+          ...po.map((p) => `${p} % / 0-3`)]} />
       </Panel>
     </>
   );

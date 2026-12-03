@@ -263,7 +263,7 @@
     "confirmSaveDesc": "You are setting parameters for questions.",
     "confirmUpdateDesc": "This will overwrite the existing evaluation details.",
     "confirm": "Confirm",
-     "action":"Action"
+    "action": "Action"
   },
   "evaluationCO": {
     "title": "Evaluation Parameters",
@@ -287,7 +287,7 @@
     "confirmDescCreate": "You are setting parameters for {count} question(s).",
     "confirmDescUpdate": "This will overwrite the existing evaluation details.",
     "confirmSaveDesc": "You are setting parameters for questions.",
-    "action":"Action"
+    "action": "Action"
   },
   "uploadAnswerScripts": {
     "title": "Upload Answer Scripts",
@@ -455,7 +455,7 @@
     "fileName": "File Name",
     "status": "Status",
     "addNewFiles": "+ Add new files",
-    "resultActions":"Result"
+    "resultActions": "Result"
   },
   "relativeGrading": {
     "title": "Relative Grading",
@@ -472,7 +472,7 @@
     "saveSuccess": "Relative grading configuration saved",
     "updateSuccess": "Relative grading configuration updated"
   },
-    "combinedResult": {
+  "combinedResult": {
     "title": "Combined Result",
     "selectFilters": "Select filters and click Search",
     "noResults": "No Results Found",
@@ -654,7 +654,7 @@
     "account_info": "Account Info",
     "full_name": "Full Name",
     "password": "Password",
-    "entetPass":"Enter password",
+    "entetPass": "Enter password",
     "password_hint": "leave blank to keep current",
     "school": "School",
     "select_school": "Select School",
@@ -1592,7 +1592,7 @@
         "students": "Students",
         "passPercent": "Pass %",
         "band": "CGPA band",
-        "failCount": "Failing results by subject",
+        "failCount": "Subjects Requiring Attention",
         "failCountNote": "Number of students with a failing grade; subjects from fewer than 10 students are not shown",
         "failed": "Failed",
         "hiddenSubjects": "{n} subjects with fewer than 10 students are not shown",
@@ -1975,6 +1975,10 @@
       "average": {
         "name": "Course and program averages",
         "question": "What are the averages of students who passed or completed, with exact counts?"
+      },
+      "faculty": {
+        "name": "Faculty-wise",
+        "question": "How far were COs and POs attained across each faculty member's courses?"
       }
     },
     "filters": {
