@@ -16,14 +16,14 @@ function compile(name) {
 const module = { exports: {} };
 vm.runInNewContext(compile("registerUi.js"), { module, exports: module.exports, require: name => {
   if (name.endsWith(".css")) return { __esModule: true, default: new Proxy({}, { get: (_, key) => String(key) }) };
-  if (name === "next-intl") return { useTranslations: () => (key, args = {}) => {
+  if (name === "next-intl") return { useLocale: () => "en", useTranslations: () => (key, args = {}) => {
     const value = key.split(".").reduce((obj, field) => obj?.[field], labels);
     assert.equal(typeof value, "string", key);
     return value.replace(/\{(\w+)\}/g, (_, field) => { assert.ok(field in args); return String(args[field]); });
   } };
   return require(name);
 } });
-const { Coverage, RegisterTable } = module.exports;
+const { ActiveFilters, Coverage, CoverageOverview, CourseGroups, groupCourses, RegisterTable, CourseDetails } = module.exports;
 const render = (Component, props) => renderToStaticMarkup(React.createElement(Component, props));
 
 test("page and components compile with the existing app conventions", () => {
@@ -38,20 +38,20 @@ test("empty coverage and an empty search have distinct helpful states", () => {
   assert.match(render(Coverage, { groups: [] }), /No courses in this academic scope/);
   assert.match(render(RegisterTable, { courses: [] }), /Try clearing the search/);
 });
-test("statements remain full, accessible, escaped and expandable, including malformed entries", () => {
+test("details preserve full escaped statements and identify malformed entries", () => {
   const course = { id: "x", name: "Course <script>", code: "S1", semester: 1, programme: "B.Tech", department: "CSE",
     batch: "2026", co_count: 2, status: "incomplete", outcomes: [
       { code: "CO1", statement: "Understand <b>algorithms</b> & prove correctness", issues: [] },
       { code: "", statement: "", issues: ["missing_code", "missing_statement"] },
     ] };
-  const html = render(RegisterTable, { courses: [course] });
-  assert.match(html, /<details>/); assert.match(html, /<summary>View outcomes \(2\)/);
+  const html = render(CourseDetails, { course });
+  assert.match(html, /View outcomes \(2\)/);
   assert.match(html, /&lt;script&gt;/); assert.match(html, /&lt;b&gt;algorithms&lt;\/b&gt; &amp; prove correctness/);
   assert.match(html, /CO code missing/); assert.match(html, /Outcome statement missing/);
   assert.doesNotMatch(html, /<script>|Approved|Attainment %/);
 });
 test("courses with no CO entries remain in the table", () => {
-  assert.match(render(RegisterTable, { courses: [{ id: "x", name: "Physics", co_count: 0, status: "missing", outcomes: [] }] }), /No CO entries saved/);
+  assert.match(render(CourseDetails, { course: { id: "x", name: "Physics", co_count: 0, status: "missing", outcomes: [] } }), /No CO entries saved/);
 });
 test("all locales have matching register keys, placeholders and non-corrupted scripts", () => {
   const flatten = (obj, prefix = "") => Object.entries(obj).flatMap(([key, value]) => typeof value === "object"
@@ -66,4 +66,34 @@ test("all locales have matching register keys, placeholders and non-corrupted sc
     assert.ok([...other.title].some(c => c.codePointAt(0) > 127));
     assert.ok(!other.title.includes("?"));
   }
+});
+
+test("register keeps offerings distinct and defers statements to the selected-course dialog", () => {
+  const course = { name: "Physics", code: "P1", programme: "B.Tech", department: "CSE", semester: 1, co_count: 1, status: "documented", outcomes: [{code:"CO1",statement:"Unique full statement",issues:[]}] };
+  const html = render(RegisterTable, { courses: [{...course,id:"a",batch:"2025"},{...course,id:"b",batch:"2026"}] });
+  assert.match(html, /2025/); assert.match(html, /2026/); assert.match(html, /aria-haspopup="dialog"/);
+  assert.match(html, /<dialog/); assert.doesNotMatch(html, /Unique full statement/);
+});
+
+test("active filters expose the exact scope and accessible removal controls", () => {
+  const html = render(ActiveFilters, {items:[{key:"semester",label:"Semester",value:"3",clear:{semester:""}}, {key:"search",label:"Search",value:"<calculus>",clear:{search:""}}],onRemove:()=>{}});
+  assert.match(html,/aria-label="Active filters"/); assert.match(html,/aria-label="Remove Semester: 3"/);
+  assert.match(html,/&lt;calculus&gt;/); assert.doesNotMatch(html,/<calculus>/);
+  assert.equal(render(ActiveFilters,{items:[],onRemove:()=>{}}),"");
+});
+
+test("visible coverage chart shows accurate percentages and zero/empty scopes", () => {
+  const html=render(CoverageOverview,{summary:{total:500,documented:498,incomplete:0,missing:2},status:"all",onStatus:()=>{}});
+  assert.match(html,/99.6%/); assert.match(html,/width:99.6%/); assert.match(html,/width:0.4%/);
+  assert.match(html,/role="img"/); assert.match(html,/2 have no COs/);
+  const empty=render(CoverageOverview,{summary:{total:0,documented:0,incomplete:0,missing:0},status:"all",onStatus:()=>{}});
+  assert.doesNotMatch(empty,/NaN|Infinity|100%<\/strong>/); assert.ok(empty.includes(String.fromCharCode(8212)));
+});
+test("course groups preserve distinct offerings without conflating programmes", () => {
+  const base={name:"Physics",programme:"B.Tech",co_count:1,status:"documented",outcomes:[]};
+  const groups=groupCourses([{...base,id:"a",batch:"2025"},{...base,id:"b",batch:"2026"},{...base,id:"c",programme:"M.Tech"}]);
+  assert.equal(groups.length,2); assert.equal(groups[0].offerings.length,2);
+  const html=render(CourseGroups,{groups,onSelect:()=>{}});
+  assert.equal((html.match(/<summary>/g)||[]).length,2); assert.match(html,/2 offerings/);
+  assert.match(html,/2025/); assert.match(html,/2026/);
 });

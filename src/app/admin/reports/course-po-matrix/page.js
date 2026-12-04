@@ -18,26 +18,27 @@ const API = "/api/reports/course-po-matrix";
 function Register() {
   const t = useTranslations("reports.coursePo"), common = useTranslations("reports"), locale = useLocale();
   const { user } = useContext(AuthContext), scope = useScope(), query = useSearchParams();
+  const course = query.get("course") || "";
   const department = query.get("department") || "", search = query.get("search") || "";
   const status = query.get("status") || "with_matrix", page = query.get("page") || "1";
   const [attempt, setAttempt] = useState(0), [response, setResponse] = useState(null);
   const account = JSON.stringify([user?.id || user?._id || user?.email, user?.institute_id || user?.instituteId]);
-  const key = JSON.stringify([account, scope.programme, department, scope.batch, scope.semester, search, status, page, attempt]);
+  const key = JSON.stringify([account, scope.programme, department, scope.batch, scope.semester, search, status, course, page, attempt]);
   const enabled = instituteTypeOf(user) === COLLEGE;
   const params = { programme: scope.programme || undefined, department: department || undefined,
-    batch: scope.batch || undefined, semester: scope.semester || undefined, search, status };
+    batch: scope.batch || undefined, semester: scope.semester || undefined, search, status, course:course || undefined };
   useEffect(() => {
     if (!enabled) return;
     const controller = new AbortController();
     const timer = setTimeout(() => {
       axios.get(API, { params: { programme: scope.programme || undefined, department: department || undefined,
-        batch: scope.batch || undefined, semester: scope.semester || undefined, search, status, page, page_size: 10 },
+        batch: scope.batch || undefined, semester: scope.semester || undefined, search, status, course:course || undefined, page, page_size: 10 },
         signal: controller.signal, withCredentials: true, timeout: 20000 })
         .then(({ data }) => { if (!controller.signal.aborted) setResponse({ key, account, data }); })
         .catch(error => { if (!controller.signal.aborted) setResponse({ key, account, error: error.response?.status === 403 ? "college" : "error" }); });
     }, search ? 250 : 0);
     return () => { clearTimeout(timer); controller.abort(); };
-  }, [key, account, enabled, scope.programme, department, scope.batch, scope.semester, search, status, page]);
+  }, [key, account, enabled, scope.programme, department, scope.batch, scope.semester, search, status, course, page]);
   const data = response?.key === key ? response.data : null;
   const failed = response?.key === key ? response.error : null;
   const filters = response?.account === account ? response.data?.filters : null;
@@ -49,7 +50,7 @@ function Register() {
     </select></label>;
   const summary = data?.summary;
   const complete = Math.max(0, (summary?.with_matrix || 0) - (summary?.partial || 0));
-  const reset = () => change({ programme: "", department: "", batch: "", semester: "", search: "", status: "all" });
+  const reset = () => change({ programme: "", department: "", batch: "", semester: "", search: "", status: "all", course:"" });
   const pagination = data && <nav className={local.pager} aria-label={t("pagination")}>
     <span>{t("matching", { count: data.courses.total })}</span>
     <button disabled={data.courses.page <= 1} onClick={() => scope.update({ page: String(data.courses.page - 1) })}>{t("previous")}</button>

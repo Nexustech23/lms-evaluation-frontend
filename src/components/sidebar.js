@@ -41,7 +41,7 @@ function darkenColor(hex = "#ff7f10", amount = 0.35) {
 export function SidebarDemo({ children }) {
   const { user, loading } = useContext(AuthContext);
   const pathname = usePathname();
-  const compactReportNav = pathname === "/admin/reports/course-po-matrix";
+  const compactReportNav = ["/admin/reports/course-po-matrix", "/admin/reports/course-outcome-register", "/admin/reports/curriculum-structure", "/admin/reports/consolidated-co", "/admin/reports/direct-po"].includes(pathname);
   const isExamPage =
     pathname.includes("/mocktest/test-yourself/");
   const router = useRouter();
@@ -83,6 +83,11 @@ export function SidebarDemo({ children }) {
     collapse(); media.addEventListener("change", collapse);
     return () => media.removeEventListener("change", collapse);
   }, [compactReportNav]);
+
+  // On a phone the menu covers the page, so this report opens with it closed.
+  useEffect(() => {
+    if (pathname === "/admin/reports/faculty-teaching-load" && window.matchMedia("(max-width: 767px)").matches) setOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     localStorage.setItem("sidebarExpanded", JSON.stringify(open));

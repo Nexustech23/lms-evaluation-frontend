@@ -13,20 +13,20 @@ import { useScope } from "./scope";
 import overview from "./overview.module.css";
 import skin from "./reportsFrame.module.css";
 
-export default function ReportsFrame({ title, children }) {
+export default function ReportsFrame({ title, children, compactHeader = false }) {
   const t = useTranslations("reports");
   const { user } = useContext(AuthContext);
   const { query } = useScope();
   const accent = /^#[\da-f]{6}$/i.test(user?.color || "") ? user.color : "#ed790a";
   return (
     <div className={`${overview.root} ${skin.skin}`} style={{ "--reports-accent": accent }}>
-      <header className={overview.header}>
+      <header className={`${overview.header} ${compactHeader ? skin.compactHeader : ""}`}>
         <nav aria-label={t("title")} className={skin.crumbs}>
           <Link href={`/admin/reports${query}`}>{t("title")}</Link>
           <span aria-hidden="true"> / </span>
           <span aria-current="page">{title}</span>
         </nav>
-        <div className={overview.headerActions}>
+        <div className={`${overview.headerActions} ${compactHeader ? skin.compactActions : ""}`}>
           <LocaleSwitcher showLabel />
         </div>
       </header>

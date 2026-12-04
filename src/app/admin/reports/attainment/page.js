@@ -2,6 +2,7 @@
 
 import { Suspense, useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { RefreshCw } from "lucide-react";
 import { AuthContext } from "@/app/AuthContext";
@@ -14,7 +15,7 @@ import overview from "../overview.module.css";
 import styles from "./attainment.module.css";
 
 function Attainment() {
-  const { user } = useContext(AuthContext), scope = useScope();
+  const { user } = useContext(AuthContext), scope = useScope(), query = useSearchParams();
   const t = useTranslations("reports"), a = useTranslations("reports.attainmentDashboard");
   const enabled = instituteTypeOf(user) === COLLEGE;
   const [response, setResponse] = useState(null), [attempt, setAttempt] = useState(0), [expired, setExpired] = useState(false);
@@ -110,7 +111,7 @@ function Attainment() {
         {data && current?.error && <p className={styles.panel} role="alert">{a("updateFailedSaved")}</p>}
         {current?.error && !data ? <div className={styles.panel} role="alert"><h2>{a("failedTitle")}</h2><p>{a("failedNote")}</p><button className={styles.button} onClick={refresh}>{t("state.retry")}</button></div>
           : preparing ? <section className={styles.panel} aria-label={a("calculating")}><div className={styles.progressHeading}><h2>{a("calculating")}</h2><strong>{progress?.total !== undefined ? a("processed", { done: progress.processed, total: progress.total }) : t("state.loading")}</strong></div><progress max={Math.max(1, progress?.total || 1)} value={progress?.processed || 0} aria-label={a("calculating")} /><p role="status" aria-live="polite">{a("processingNote")}</p></section>
-            : data && <AttainmentDashboard key={requestKey} data={data} download={download} busy={busy} expired={expired} refresh={refresh} />}
+            : data && <AttainmentDashboard key={requestKey} data={data} initialCourse={query.get("course") || ""} download={download} busy={busy} expired={expired} refresh={refresh} />}
         {exportFailed && <p className={styles.panel} role="alert">{a("exportFailed")}</p>}
       </>}
     </div></div>;

@@ -6,21 +6,22 @@ import { CheckCheck, Download, FileText, Info, Search, Target, TriangleAlert, Bo
 import styles from "./attainment.module.css";
 
 export const needsAttention = (course, target) => course.status !== "ok" || course.co.some(co => !co.attained) || (target !== null && target !== undefined && Object.values(course.po).some(po => po.percent < target));
-export function courseMatches(course, { search = "", status = "all", programme = "", po = "" }, target) {
-  return (!search || `${course.name || ""} ${course.code || ""} ${course.batch || ""}`.toLowerCase().includes(search.toLowerCase()))
+export function courseMatches(course, { search = "", status = "all", programme = "", po = "", course: selectedCourse = "" }, target) {
+  return (!selectedCourse || course.id === selectedCourse) && (!search || `${course.name || ""} ${course.code || ""} ${course.batch || ""}`.toLowerCase().includes(search.toLowerCase()))
     && (status === "all" || (status === "attention" ? needsAttention(course, target) : status === "co_below" ? course.co.some(co => !co.attained) : course.status === status))
     && (!programme || course.programme_id === programme) && (!po || course.po[po] !== undefined);
 }
 const display = value => value === null || value === undefined || value === "" ? "—" : value;
 
-export function AttainmentDashboard({ data, download, busy, expired, refresh }) {
+export function AttainmentDashboard({ data, download, busy, expired, refresh, initialCourse = "" }) {
   const a = useTranslations("reports.attainmentDashboard"), old = useTranslations("reports.attainment"), t = useTranslations("reports");
   const locale = useLocale(), nf = useMemo(() => new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }), [locale]);
   const [search, setSearch] = useState(""), [status, setStatus] = useState("all"), [listProgramme, setListProgramme] = useState(""), [po, setPo] = useState(""), [page, setPage] = useState(1), [expanded, setExpanded] = useState(null);
+  const [selectedCourse,setSelectedCourse] = useState(initialCourse);
   const [poProgramme, setPoProgramme] = useState(data.programmes.find(g => Object.keys(g.po).length)?.id || "");
   const selected = data.programmes.find(g => g.id === poProgramme), counts = data.counts, overall = data.overall;
   const pct = (n, d) => d ? nf.format(n / d * 100) + "%" : "—";
-  const rows = data.subjects.filter(course => courseMatches(course, { search, status, programme: listProgramme, po }, data.po_target));
+  const rows = data.subjects.filter(course => courseMatches(course, { search, status, programme: listProgramme, po, course:selectedCourse }, data.po_target));
   const pages = Math.max(1, Math.ceil(rows.length / 8)), currentPage = Math.min(page, pages), offset = (currentPage - 1) * 8;
   const filterStatus = value => { setStatus(value); setPage(1); setExpanded(null); };
   const setProgramme = id => { setListProgramme(id === listProgramme ? "" : id); setPo(""); setPage(1); };
@@ -30,7 +31,7 @@ export function AttainmentDashboard({ data, download, busy, expired, refresh }) 
   const statusText = value => ["no_co_data", "no_po_weights", "calculation_error"].includes(value) ? a(value) : old(`status.${value}`);
   const listRef = useRef(null);
   const showIssue = value => {
-    setSearch(""); setListProgramme(""); setPo(""); filterStatus(value);
+    setSelectedCourse(""); setSearch(""); setListProgramme(""); setPo(""); filterStatus(value);
     listRef.current?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     listRef.current?.querySelector('input')?.focus({ preventScroll: true });
   };
@@ -73,6 +74,7 @@ export function AttainmentDashboard({ data, download, busy, expired, refresh }) 
       </div>
     </section>
     <section ref={listRef} className={styles.list} aria-label={a("courseList")}><div className={styles.listHeading}><div><h2>{a("courseList")}</h2><p>{a("offeringNote")}</p></div><div className={styles.exports}><button type="button" className={styles.button} disabled={!!busy || expired || !data.report_id} onClick={() => download("excel")}><Download size={14} aria-hidden="true" />{busy === "excel" ? old("export.busy") : old("export.button")}</button><button type="button" className={styles.button} disabled={!!busy || expired || !data.report_id} onClick={() => download("pdf")}><FileText size={14} aria-hidden="true" />{busy === "pdf" ? t("pdf.busy") : t("pdf.button")}</button></div></div>
+      {selectedCourse && <p><button onClick={()=>{setSelectedCourse("");setPage(1);}}>{data.subjects.find(c=>c.id===selectedCourse)?.name || selectedCourse} ? {a("allCourses")} ?</button></p>}
       <div className={styles.toolbar}><label className={styles.search}><Search size={15} aria-hidden="true" /><input type="search" aria-label={a("search")} placeholder={a("search")} value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} /></label><label className={styles.statusPicker}>{old("col.status")}<select value={status} onChange={e => filterStatus(e.target.value)}><option value="all">{a("allCourses")}</option><option value="attention">{a("attention")}</option><option value="co_below">{a("coursesBelow")}</option>{["ok", "no_matrix", "no_data", "pending_review", "no_targets", "no_co_data", "no_po_weights", "calculation_error"].map(key => <option key={key} value={key}>{statusText(key)}</option>)}</select></label></div>
       {(listProgramme || po) && <div className={styles.filterNote}><span>{a("chartSelection")}: {display(data.programmes.find(g => g.id === listProgramme)?.name)} {po && `· ${po}`}</span><button type="button" onClick={() => { setListProgramme(""); setPo(""); setPage(1); }}>{a("clear")} ×</button></div>}
       <table className={styles.table}><thead><tr>{[old("col.course"), a("offering"), a("coMet"), a("poCoverage"), old("col.status"), a("details")].map(label => <th scope="col" key={label}>{label}</th>)}</tr></thead><tbody>
