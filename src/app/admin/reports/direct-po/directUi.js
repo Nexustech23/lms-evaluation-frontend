@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import axios from "axios";
@@ -7,9 +7,11 @@ import s from "./direct.module.css";
 export const present=v=>typeof v==="number"&&Number.isFinite(v);
 export const format=v=>present(v)?Number(v.toFixed(2)).toString():"—";
 const width=v=>present(v)?Math.min(100,Math.max(0,v)):0;
+export const OutcomeReportContext=createContext({namespace:"reports.directPo",api:"/api/reports/direct-po",family:"PO"});
+function useOutcomeTranslations(){const config=useContext(OutcomeReportContext);return useTranslations(config.namespace);}
 
 export function CourseHeatmap({group,onCourse}){
-  const t=useTranslations("reports.directPo");
+  const t=useOutcomeTranslations();
   return <><p className={s.hint}>{t("heatmapHint",{shown:group.heatmap.length,total:group.heatmap_total})}</p><div className={s.tableScroll}><table className={s.heatmap}><thead><tr><th>{t("course")}</th>{group.columns.map(c=><th key={c.code}>{c.code}</th>)}</tr></thead><tbody>{group.heatmap.map(row=><tr key={row.id}><th><button onClick={()=>onCourse(row.id)}><b>{row.name}</b><small>{row.code||"—"} · {row.batch} · {t("semester")} {row.semester??"—"}</small></button></th>{group.columns.map(({code})=>{
     const p=row.po[code],value=p?.percent;
     return <td key={code}><button className={s.heatCell} style={{background:present(value)?`rgba(69,106,148,${.06+width(value)/100*.38})`:"#f0f3f6"}} onClick={()=>onCourse(row.id,code)} aria-label={`${row.name}, ${code}: ${present(value)?format(value)+"%":t(p?.status||"unassessed")}`}>{present(value)?`${format(value)}%`:"—"}</button></td>;
@@ -17,7 +19,7 @@ export function CourseHeatmap({group,onCourse}){
 }
 
 export function OverviewCharts({data,onCourse,onPo,onAttention}){
-  const t=useTranslations("reports.directPo"),[focus,setFocus]=useState(""),[tab,setTab]=useState("overview"),[expanded,setExpanded]=useState(false);
+  const t=useOutcomeTranslations(),[focus,setFocus]=useState(""),[tab,setTab]=useState("overview"),[expanded,setExpanded]=useState(false);
   const group=data.groups.find(g=>g.id===focus)||data.groups[0];
   if(!group)return <section className={s.panel}><h2>{t("chartTitle")}</h2><p>{t("noGraph")}</p></section>;
   const ordered=[...group.po].sort((a,b)=>(a.percent??101)-(b.percent??101)||a.code.localeCompare(b.code,undefined,{numeric:true}));
@@ -39,7 +41,7 @@ export function OverviewCharts({data,onCourse,onPo,onAttention}){
 }
 
 export function CourseExplorer({data,params,onCourse,onChange}){
-  const t=useTranslations("reports.directPo");
+  const t=useOutcomeTranslations();
   return <section className={s.panel}><div className={s.sectionHeading}><div><h2>{t("explore")}</h2><p className={s.hint}>{t("matching",{total:data.courses.total})}</p></div><select aria-label={t("resultStatus")} value={params.status||"all"} onChange={e=>onChange({status:e.target.value,page:""})}>{["all","ready","attention","not_mapped"].map(k=><option value={k} key={k}>{t(k)}</option>)}</select></div><p className={s.hint}>{t("listScopeHint")}</p>
     {data.courses.items.map(row=><button key={row.id} className={s.courseRow} aria-haspopup="dialog" onClick={()=>onCourse(row.id)}><span><b>{row.name}</b><small>{row.code||"—"} · {row.programme} · {row.department} · {row.batch} · {t("semester")} {row.semester??"—"}</small></span><span className={row.status==="ready"?s.good:s.warning}>{t(row.status)}</span><span>↗</span></button>)}
     {!data.courses.total&&<p className={s.empty}>{t("noCourses")}</p>}
@@ -48,7 +50,7 @@ export function CourseExplorer({data,params,onCourse,onChange}){
 }
 
 export function CourseEvidence({course,initialPo,params,dependency}){
-  const t=useTranslations("reports.directPo"),[choice,setChoice]=useState(initialPo||"");
+  const config=useContext(OutcomeReportContext),t=useOutcomeTranslations(),[choice,setChoice]=useState(initialPo||"");
   const po=course.po[choice]||Object.values(course.po)[0];
   const related=new URLSearchParams({...Object.fromEntries(Object.entries(params).filter(([,v])=>!!v)),subject_id:course.id,course:course.id});
   return <><p className={s.context}>{course.programme} · {course.department} · {course.batch} · {t("semester")} {course.semester??"—"}</p>
@@ -59,17 +61,17 @@ export function CourseEvidence({course,initialPo,params,dependency}){
       <div className={`${s.tableScroll} ${s.desktopEvidence}`}><table><thead><tr>{["co","coLevel","coTarget","mappingWeight","countedWeight","reason"].map(k=><th key={k}>{t(k)}</th>)}</tr></thead><tbody>{po.evidence.map(co=><tr key={co.code}><td><b>{co.code}</b><details><summary>{t("statement")}</summary>{co.statement}</details></td><td>{format(co.score)}</td><td>{format(co.target)}</td><td>{format(co.weight)}</td><td>{format(co.counted_weight)}</td><td>{co.reason}</td></tr>)}</tbody></table></div>
       <div className={s.mobileEvidence}>{po.evidence.map(co=><details key={co.code} className={s.mobileCoCard}><summary><span><b>{co.code}</b><small>{co.reason}</small></span><span><strong>{format(co.score)} / {format(co.target)}</strong><small>{t("coLevel")} / {t("coTarget")}</small></span></summary><dl><div><dt>{t("mappingWeight")}</dt><dd>{format(co.weight)}</dd></div><div><dt>{t("countedWeight")}</dt><dd>{format(co.counted_weight)}</dd></div></dl><p>{co.statement}</p></details>)}</div>
     </>:<p>{t("missingDefinitions")}</p>}
-    <div className={s.related}><Link href={`/admin/reports/consolidated-co?${related}`}>{t("coReport")} ↗</Link><Link href={`/admin/reports/course-po-matrix?${related}`}>{t("mapping")} ↗</Link><Link href={`/admin/reports/course-outcome-register?${related}`}>{t("register")} ↗</Link></div><p className={s.hint}>{t("sourceSnapshot")}: {dependency.report_id.slice(0,8)} · {new Date(dependency.calculated_at).toLocaleString()}</p>
+    <div className={s.related}><Link href={`/admin/reports/consolidated-co?${related}`}>{t("coReport")} ↗</Link>{config.family==="PSO"?<Link href={`/admin/reports/programme-outcome-register?programme=${encodeURIComponent(course.programme_id||params.programme||"")}&kind=PSO`}>{t("definitionsReport")} ↗</Link>:<Link href={`/admin/reports/course-po-matrix?${related}`}>{t("mapping")} ↗</Link>}<Link href={`/admin/reports/course-outcome-register?${related}`}>{t("register")} ↗</Link></div><p className={s.hint}>{dependency.report_id?<>{t("sourceSnapshot")}: {dependency.report_id.slice(0,8)} · {new Date(dependency.calculated_at).toLocaleString()}</>:t("sourceNotRequired")}</p>
   </>;
 }
 
 export function CourseDialog({selected,reportId,params,onClose}){
-  const t=useTranslations("reports.directPo"),dialog=useRef(null),[response,setResponse]=useState(null),[retry,setRetry]=useState(0);
+  const config=useContext(OutcomeReportContext),t=useOutcomeTranslations(),dialog=useRef(null),[response,setResponse]=useState(null),[retry,setRetry]=useState(0);
   const key=JSON.stringify([reportId,selected?.id,retry]);
   useEffect(()=>{if(!selected)return;const controller=new AbortController();dialog.current?.showModal();
-    axios.get('/api/reports/direct-po/course',{params:{...params,report_id:reportId,course:selected.id},signal:controller.signal,withCredentials:true,timeout:20000})
+    axios.get(`${config.api}/course`,{params:{...params,report_id:reportId,course:selected.id},signal:controller.signal,withCredentials:true,timeout:20000})
       .then(r=>{if(!controller.signal.aborted)setResponse({key,data:r.data});}).catch(()=>{if(!controller.signal.aborted)setResponse({key,error:true});});
-    return()=>controller.abort();},[key]);
+    return()=>controller.abort();},[key,config.api]);
   const current=response?.key===key?response:null;
   return <dialog ref={dialog} className={s.dialog} aria-labelledby="direct-po-course-title" onClose={onClose}><header><h2 id="direct-po-course-title">{current?.data?.course.name||t("courseEvidence")}</h2><button autoFocus aria-label={t("close")} onClick={()=>dialog.current.close()}>×</button></header><div className={s.dialogBody}>{current?.error?<p role="alert">{t("error")} <button onClick={()=>setRetry(n=>n+1)}>{t("retry")}</button></p>:!current?.data?<p role="status">{t("loadingEvidence")}</p>:<CourseEvidence course={current.data.course} params={params} dependency={current.data.dependency} initialPo={selected?.po}/>}</div></dialog>;
 }

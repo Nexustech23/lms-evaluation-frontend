@@ -41,7 +41,7 @@ function darkenColor(hex = "#ff7f10", amount = 0.35) {
 export function SidebarDemo({ children }) {
   const { user, loading } = useContext(AuthContext);
   const pathname = usePathname();
-  const compactReportNav = ["/admin/reports/course-po-matrix", "/admin/reports/course-outcome-register", "/admin/reports/curriculum-structure", "/admin/reports/consolidated-co", "/admin/reports/direct-po"].includes(pathname);
+  const compactReportNav = ["/admin/reports/course-po-matrix", "/admin/reports/course-outcome-register", "/admin/reports/curriculum-structure", "/admin/reports/consolidated-co", "/admin/reports/direct-po", "/admin/reports/pso-attainment", "/admin/reports/indirect-po", "/admin/reports/final-po", "/admin/reports/faculty-performance"].includes(pathname);
   const isExamPage =
     pathname.includes("/mocktest/test-yourself/");
   const router = useRouter();
