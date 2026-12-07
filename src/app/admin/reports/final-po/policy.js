@@ -1,0 +1,22 @@
+"use client";
+import { useEffect,useRef,useState } from "react";
+import { useTranslations } from "next-intl";
+import axios from "axios";
+import s from "../indirect-po/survey.module.css";
+import v from "./final.module.css";
+export default function Policy({data,params,onSaved}){
+ const t=useTranslations("reports.finalPo"),[open,setOpen]=useState(false),[options,setOptions]=useState([]),[error,setError]=useState(""),[busy,setBusy]=useState(false),request=useRef(null);
+ const [pid,setPid]=useState(params.programme||""),[bid,setBid]=useState(params.batch||""),[period,setPeriod]=useState(""),[semester,setSemester]=useState(params.semester||""),[dw,setDw]=useState(""),[iw,setIw]=useState(""),[weights,setWeights]=useState({});
+ useEffect(()=>{if(!open)return;const controller=new AbortController();axios.get('/api/reports/final-po/options',{withCredentials:true,signal:controller.signal,timeout:15000}).then(r=>{if(!controller.signal.aborted)setOptions(r.data.surveys);}).catch(()=>{if(!controller.signal.aborted)setError(t('policyError'));});return()=>controller.abort();},[open]);
+ const surveys=options.filter(r=>r.programme_id===pid&&r.batch_id===bid&&r.period===period),ids=new Set(surveys.map(s=>s.id));
+ useEffect(()=>()=>request.current?.abort(),[]);
+ async function save(e){e.preventDefault();request.current?.abort();const controller=new AbortController();request.current=controller;setBusy(true);setError("");try{await axios.put('/api/reports/final-po/policy',{programme_id:pid,batch_id:bid,period,semester:semester?Number(semester):null,direct_weight:Number(dw),indirect_weight:Number(iw),survey_weights:Number(iw)>0?Object.entries(weights).filter(([id])=>ids.has(id)).map(([survey_id,weight])=>({survey_id,weight:Number(weight)})):[]},{withCredentials:true,signal:controller.signal,timeout:20000});if(!controller.signal.aborted)await onSaved();}catch(e){if(!controller.signal.aborted)setError(typeof e.response?.data?.detail==="string"?e.response.data.detail:t('policyError'));}finally{if(!controller.signal.aborted)setBusy(false);}}
+ return <details className={s.panel} onToggle={e=>setOpen(e.currentTarget.open)}><summary>{t("policySettings")}</summary><p className={s.hint}>{t("policyHint")}</p><form onSubmit={save}><div className={s.filters}>
+ <label>{t("programme")}<select required aria-label={t("policyProgramme")} value={pid} onChange={e=>{setPid(e.target.value);setBid("");setWeights({});}}><option value="">{t("select")}</option>{data.filters.programmes.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+ <label>{t("batch")}<select required aria-label={t("policyBatch")} value={bid} onChange={e=>{setBid(e.target.value);setWeights({});}}><option value="">{t("select")}</option>{data.filters.batches.filter(b=>b.programme_id===pid).map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
+ <label>{t("period")}<input required list="policy-periods" value={period} maxLength={100} onChange={e=>{setPeriod(e.target.value);setWeights({});}}/><datalist id="policy-periods">{[...new Set(options.filter(r=>r.programme_id===pid&&r.batch_id===bid).map(r=>r.period))].map(p=><option key={p} value={p}/>)}</datalist></label>
+ <label>{t("directWeight")}<input required type="number" min="0" max="100" step="0.1" value={dw} onChange={e=>setDw(e.target.value)}/></label>
+ <label>{t("indirectWeight")}<input required type="number" min="0" max="100" step="0.1" value={iw} onChange={e=>setIw(e.target.value)}/></label>
+ <label>{t("semester")}<input type="number" min="1" max="20" value={semester} placeholder={t("allSemesters")} onChange={e=>setSemester(e.target.value)}/></label>
+ </div>{Number(iw)>0&&<fieldset className={v.surveyWeights}><legend>{t("surveyWeights")}</legend><p className={s.hint}>{t("surveyWeightsHint")}</p>{surveys.map(r=><div key={r.id}><label><input type="checkbox" checked={r.id in weights} onChange={e=>setWeights(old=>{const next={...old};if(e.target.checked)next[r.id]="";else delete next[r.id];return next;})}/>{r.title} · {r.category}</label>{r.id in weights&&<input aria-label={`${t("weight")} ${r.title}`} type="number" min="0.1" max="100" step="0.1" required value={weights[r.id]} onChange={e=>setWeights(old=>({...old,[r.id]:e.target.value}))}/>}</div>)}{!surveys.length&&<p>{t("noSurveys")}</p>}</fieldset>}<button className={v.more} disabled={busy}>{t(busy?"preparing":"savePolicy")}</button>{error&&<p className={s.notice} role="alert">{error}</p>}</form></details>;
+}
