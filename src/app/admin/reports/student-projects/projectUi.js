@@ -3,6 +3,16 @@ import {useState} from 'react';
 import s from './projects.module.css';
 export const num=value=>typeof value==='number'&&Number.isFinite(value)?Number(value.toFixed(2)).toString():'—';
 const width=value=>typeof value==='number'&&Number.isFinite(value)?Math.min(100,Math.max(0,value)):0;
+// Which course the register opens on and how the picker is grouped: offerings that already have projects come first,
+// then courses whose name says project or dissertation, then the rest.
+const projectName=name=>/project|dissertation/i.test(name||'');
+export function courseGroups(courses){
+  const bySemester=(a,b)=>(a.semester??99)-(b.semester??99);
+  return [['With projects',courses.filter(c=>c.projects>0).sort(bySemester)],
+    ['Project courses',courses.filter(c=>!(c.projects>0)&&projectName(c.name)).sort(bySemester)],
+    ['Other courses',courses.filter(c=>!(c.projects>0)&&!projectName(c.name))]].filter(([,list])=>list.length);
+}
+export const defaultCourse=courses=>courseGroups(courses)[0]?.[1][0]?.id||'';
 export const statusLabel={allocated:'Allocated · rubric needed',in_progress:'Assessment in progress',evaluated:'Fully evaluated'};
 const newId=()=>Array.from(globalThis.crypto.getRandomValues(new Uint8Array(16)),value=>value.toString(16).padStart(2,'0')).join('');
 const identity=mark=>`${mark.student_id}|${mark.milestone_id}|${mark.criterion_id}`;

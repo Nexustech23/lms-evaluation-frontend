@@ -8,7 +8,7 @@ const read=file=>readFileSync(new URL(`../${file}`,import.meta.url),'utf8');
 const compile=file=>transformSync(read(file),{filename:file,babelrc:false,configFile:false,presets:[['next/babel',{'preset-env':{modules:'commonjs'},'preset-react':{runtime:'automatic'}}]]}).code;
 const module={exports:{}};
 vm.runInNewContext(compile('src/app/admin/reports/student-projects/projectUi.js'),{module,exports:module.exports,require:name=>name.endsWith('.css')?{__esModule:true,default:new Proxy({},{get:(_,k)=>String(k)})}:require(name)});
-const {ProjectChart,ProjectDetail,projectPayload}=module.exports,render=(C,props)=>renderToStaticMarkup(React.createElement(C,props));
+const {ProjectChart,ProjectDetail,projectPayload,courseGroups,defaultCourse}=module.exports,render=(C,props)=>renderToStaticMarkup(React.createElement(C,props));
 const project={id:'p',title:'Project <script>',kind:'project',team_name:'Team A',guide:'Guide',members:2,evaluated:1,team_mean:0,status:'in_progress',milestones:[],outcome_definitions:[],student_results:[{student_id:'s',name:'Student <b>',roll_no:'R01',enrollment_no:'E01',percent:0,cos:{CO1:0,CO2:null},milestones:[]},{student_id:'s2',name:'Student 2',percent:null,cos:{},milestones:[]}]};
 test('team chart identifies partial coverage, true zero and missing results without inventing shared marks',()=>{
  const markup=render(ProjectChart,{rows:[project,{...project,id:'empty',team_mean:null}],onSelect:()=>{}});
@@ -28,4 +28,12 @@ test('admin and faculty pages, editor and sidebar compile; downloads pin snapsho
  const page=read('src/app/admin/reports/student-projects/projectsPage.js');assert.match(page,/report_id:data.report_id/);assert.match(page,/requestRef.current\?\.abort/);
  const editor=read('src/app/admin/reports/student-projects/projectUi.js');assert.match(editor,/Blank means not assessed/);assert.match(editor,/Team marks are never copied/);
  for(const lang of ['en','hi','bn']){const x=JSON.parse(read(`src/messages/${lang}.json`)).reports.catalogue;assert.ok(x.studentProjectsName&&x.studentProjectsQuestion);}
+});
+test('the register opens on a course that has projects and lists those first',()=>{
+ const courses=[{id:'a',name:'Basic Electrical Engineering',semester:1,projects:0},{id:'b',name:'Final Year Project',semester:8,projects:15},
+  {id:'c',name:'Minor Project',semester:6,projects:15},{id:'d',name:'Mini Project',semester:4,projects:0}];
+ assert.equal(JSON.stringify(courseGroups(courses).map(([title,list])=>[title,list.map(c=>c.id)])),JSON.stringify([['With projects',['c','b']],['Project courses',['d']],['Other courses',['a']]]));
+ assert.equal(defaultCourse(courses),'c');
+ assert.equal(defaultCourse(courses.filter(c=>!c.projects)),'d');          // none yet: a project course, not the first by name
+ assert.equal(defaultCourse([courses[0]]),'a');assert.equal(defaultCourse([]),'');
 });
