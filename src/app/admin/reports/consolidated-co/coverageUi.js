@@ -25,6 +25,7 @@ export function CoverageCharts({data}){
         <ul className={c.list}>{data.cos.filter(row=>row.status!=='covered').slice(0,8).map((row,i)=><li key={row.code+i}><b>{row.code||'Missing code'}</b><span>{status[row.status]}</span></li>)}</ul>
         {data.summary.provisional&&<p className={c.notice}>Coverage is provisional while rubrics, paper provenance or CO definitions need review. “Not found yet” is not proof that a CO is absent from every paper.</p>}
         {!data.summary.assessments&&<p className={c.notice}>No saved assessments exist for this course offering.</p>}
+        {data.summary.excluded_surveys>0&&<p className={s.hint}>{data.summary.excluded_surveys===1?'1 course-exit survey is':`${data.summary.excluded_surveys} course-exit surveys are`} not counted: surveys record opinions, not student assessment.</p>}
         {data.summary.assessments>0&&data.summary.complete_assessments<data.summary.assessments&&<p className={s.hint}>{data.summary.assessments-data.summary.complete_assessments} assessments need setup review. Ask the assigned faculty to save mappings in Evaluation Parameters.</p>}
       </section>
     </div>
@@ -38,7 +39,7 @@ export function CoverageCharts({data}){
 function Assessment({data}){
   const [page,setPage]=useState(1);
   return <details className={c.assessment}><summary><span><b>{data.name}</b><small>{data.type} · {data.questions.length} saved question rows</small></span><span>{data.status==='complete'?'Complete saved mapping':'Needs review'}</span></summary>
-    <div className={c.assessmentBody}><p className={s.hint}>Offered maximum: {value(data.offered_marks)} · Saved counted maximum: {value(data.total_marks)} · Paper version: {data.paper_match==='matched'?'Matched':data.paper_match==='stale'?'Changed — mapping excluded':'Unverified'}</p>
+    <div className={c.assessmentBody}><p className={s.hint}>Offered maximum: {value(data.offered_marks)} · Saved counted maximum: {value(data.total_marks)} · Paper version: {data.paper_match==='matched'?'Matched':data.paper_match==='stale'?'Changed — mapping excluded':'Not recorded (saved before versions were kept)'}</p>
       {!!data.issues.length&&<ul className={c.notice}>{data.issues.map(issue=><li key={issue}>{issue}</li>)}</ul>}
       {!data.questions.length?<p>No usable saved question mapping is available. Declared Covered COs alone are not counted.</p>:<><div className={s.tableScroll}><table className={c.table}><thead><tr><th>Question</th><th>Maximum</th><th>Saved CO allocation</th><th>Choice / review</th></tr></thead><tbody>{data.questions.slice((page-1)*10,page*10).map(row=><tr key={row.row}><td><b>{row.label}</b><small>{row.section}</small></td><td>{value(row.max_marks)}</td><td>{Object.entries(row.allocations).map(([code,marks])=>`${code}: ${value(marks)}`).join(' · ')||'Not counted — mapping unavailable'}</td><td>{choice(row)}{row.issues.map(issue=><small key={issue} className={s.bad}>{issue}</small>)}</td></tr>)}</tbody></table></div><nav className={s.pager}><button disabled={page===1} onClick={()=>setPage(n=>n-1)}>Previous</button><span>Page {page} of {Math.max(1,Math.ceil(data.questions.length/10))}</span><button disabled={page*10>=data.questions.length} onClick={()=>setPage(n=>n+1)}>Next</button></nav></>}
     </div>
