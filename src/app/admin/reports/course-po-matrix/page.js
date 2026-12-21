@@ -21,24 +21,25 @@ function Register() {
   const course = query.get("course") || "";
   const department = query.get("department") || "", search = query.get("search") || "";
   const status = query.get("status") || "with_matrix", page = query.get("page") || "1";
+  const family = query.get("family") === "PSO" ? "PSO" : "PO";
   const [attempt, setAttempt] = useState(0), [response, setResponse] = useState(null);
   const account = JSON.stringify([user?.id || user?._id || user?.email, user?.institute_id || user?.instituteId]);
-  const key = JSON.stringify([account, scope.programme, department, scope.batch, scope.semester, search, status, course, page, attempt]);
+  const key = JSON.stringify([account, scope.programme, department, scope.batch, scope.semester, search, status, course, page, family, attempt]);
   const enabled = instituteTypeOf(user) === COLLEGE;
   const params = { programme: scope.programme || undefined, department: department || undefined,
-    batch: scope.batch || undefined, semester: scope.semester || undefined, search, status, course:course || undefined };
+    batch: scope.batch || undefined, semester: scope.semester || undefined, search, status, course:course || undefined, family };
   useEffect(() => {
     if (!enabled) return;
     const controller = new AbortController();
     const timer = setTimeout(() => {
       axios.get(API, { params: { programme: scope.programme || undefined, department: department || undefined,
-        batch: scope.batch || undefined, semester: scope.semester || undefined, search, status, course:course || undefined, page, page_size: 10 },
+        batch: scope.batch || undefined, semester: scope.semester || undefined, search, status, course:course || undefined, page, page_size: 30, family },
         signal: controller.signal, withCredentials: true, timeout: 20000 })
         .then(({ data }) => { if (!controller.signal.aborted) setResponse({ key, account, data }); })
         .catch(error => { if (!controller.signal.aborted) setResponse({ key, account, error: error.response?.status === 403 ? "college" : "error" }); });
     }, search ? 250 : 0);
     return () => { clearTimeout(timer); controller.abort(); };
-  }, [key, account, enabled, scope.programme, department, scope.batch, scope.semester, search, status, course, page]);
+  }, [key, account, enabled, scope.programme, department, scope.batch, scope.semester, search, status, course, page, family]);
   const data = response?.key === key ? response.data : null;
   const failed = response?.key === key ? response.error : null;
   const filters = response?.account === account ? response.data?.filters : null;
@@ -95,9 +96,11 @@ function Register() {
             {[["with_matrix", data.summary.with_matrix], ["partial", data.summary.partial], ["missing", data.summary.missing], ["all", data.summary.total]].map(([value, count]) =>
               <button type="button" key={value} aria-pressed={status === value} onClick={() => change({ status: value })}>{t(value)} <span>{count}</span></button>)}
           </div></div>
+          <div className={local.familySwitch} role="group" aria-label={t("familyLabel")}>{["PO", "PSO"].map(value =>
+            <button type="button" key={value} aria-pressed={family === value} onClick={() => change({ family: value === "PO" ? "" : value })}>{t(`family${value}`)}</button>)}</div>
           <p className={local.oneLineHint}>{t("clickHint")}</p>
           {pagination}
-          <MatrixTable key={key} courses={data.courses.items} groups={data.groups} />
+          <MatrixTable key={key} courses={data.courses.items} groups={data.groups} family={family} />
           {!data.courses.total && <button className={styles.back} onClick={reset}>{t("clearFilters")}</button>}
           {data.courses.pages > 1 && pagination}
         </section>
