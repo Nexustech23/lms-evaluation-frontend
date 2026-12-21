@@ -6,6 +6,8 @@ import { Mail, Lock, X } from "lucide-react";
 import Spinner from "@/components/ui/Spinner";
 import { AuthContext } from "@/app/AuthContext";
 import { useTranslations } from "next-intl";
+import {dashboardForRole,requestLogin} from "@/lib/loginFlow";
+import {useLoginRedirect} from "@/lib/useLoginRedirect";
 
 const Login = ({ close }) => {
   const [showPassword, setShowPassword] = useState(false);
@@ -13,6 +15,7 @@ const Login = ({ close }) => {
   const [error, setError] = useState("");
   const [redirecting, setRedirecting] = useState(false);
   const router = useRouter();
+  const redirect=useLoginRedirect();
   const { fetchUser } = useContext(AuthContext);
   const t = useTranslations("auth");
 
@@ -20,54 +23,23 @@ const Login = ({ close }) => {
     e.preventDefault();
     setLoading(true);
     setError("");
+    setRedirecting(false);
 
     const formData = new FormData(e.target);
     const email = formData.get("email");
     const password = formData.get("password");
 
     try {
-      const response = await fetch(`/api/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ email, password }),
-      });
-
-      // The Next rewrite proxy returns a plain-text 500 when the backend is
-      // unreachable, so only parse JSON when the response actually is JSON.
-      const contentType = response.headers.get("content-type") || "";
-      const data = contentType.includes("application/json")
-        ? await response.json()
-        : null;
-
-      if (!response.ok || data?.error) {
-        setError(
-          data?.error ||
-            (response.ok ? t("invalidCredentials") : t("loginError")),
-        );
-        return;
-      }
-
-      if (!data?.user) {
-        setError(t("loginError"));
-        return;
-      }
-
-      await fetchUser();
+      const loggedIn=await requestLogin(email,password);
+      router.prefetch(dashboardForRole(loggedIn.role));
+      const current=await fetchUser({strict:true});
+      if(!current)throw new Error('Your session changed. Please sign in again.');
+      const destination=dashboardForRole(current.role);
       setRedirecting(true);
-
-      switch (data.user.role) {
-        case 1: router.push("/super-admin/dashboard"); break;
-        case 2: router.push("/admin/dashboard"); break;
-        case 3: router.push("/faculty/dashboard"); break;
-        case 4: router.push("/institute-student/dashboard"); break;
-        case 5: router.push("/tutor/dashboard"); break;
-        case 6: router.push("/student/dashboard"); break;
-        case 7: router.push("/self-learner/dashboard"); break;
-        default: router.push("/"); break;
-      }
+      redirect(destination);
     } catch (err) {
       console.error("Error during Login:", err);
+      setRedirecting(false);
       setError(err?.message || t("loginError"));
     } finally {
       setLoading(false);

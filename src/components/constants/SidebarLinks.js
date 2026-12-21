@@ -191,6 +191,7 @@ export const getSidebarLinks = (role, user, t) => {
           href: "/faculty/subjects",
           icon: <IconBook2 />,
         },
+        { label: "Projects & Dissertations", href: "/faculty/projects", icon: <IconBook2 /> },
         {
           label: "Academics",
           href: "/faculty/academics",
@@ -229,6 +230,11 @@ export const getSidebarLinks = (role, user, t) => {
               label: "Evaluation Parameters",
               href: "/faculty/evaluation-parameter",
               icon: <IconSettings />,
+            },
+            {
+              label: "Tag Questions",
+              href: "/faculty/question-tags",
+              icon: <IconChecklist />,
             },
             {
               label: "Upload Answer Scripts",

@@ -92,7 +92,7 @@
   },
   "subjectDetails": {
     "title": "বিষয় বিবরণ",
-    "importTitle": "Excel থেকে CO-PO ডেটা ইমপোর্ট করুন",
+    "importTitle": "Excel ???? CO, PO ??? PSO ??????? ?????? ????",
     "importNote": "প্রত্যাশিত কলাম:",
     "importNote2": " — প্রতিটি সেলে 0-3 মান।",
     "uploadExcel": "Excel আপলোড করুন",
@@ -101,8 +101,8 @@
     "coCode": "CO কোড (CO1)",
     "coDescription": "CO বর্ণনা",
     "addMoreCO": "+ আরও CO যোগ করুন",
-    "createMatrix": "CO-PO ম্যাট্রিক্স তৈরি করুন",
-    "regenerateMatrix": "CO-PO ম্যাট্রিক্স পুনরায় তৈরি করুন",
+    "createMatrix": "??????? ???? ???? ????",
+    "regenerateMatrix": "??????? ???? ????? ????",
     "mappingNote": "0 = কোনো ম্যাপিং নেই | 1 = কম | 2 = মাঝারি | 3 = উচ্চ"
   },
   "createQuestionPaper": {
@@ -872,7 +872,7 @@
       "method": "How this report is calculated",
       "snapshot": "Saved snapshot",
       "snapshotNote": "Search and paging use saved results. Downloads include all matching records from this exact snapshot, with methods and evidence. Missing evidence is never replaced by zero."
-},
+    },
     "finalPo": {
       "title": "Final PO Attainment",
       "eyebrow": "Learning outcomes · Combined evidence",
@@ -935,7 +935,7 @@
       "weight": "Survey weight (%)",
       "noSurveys": "No matching surveys. Configure survey evidence first, or choose a direct-only policy explicitly.",
       "savePolicy": "Save cohort policy"
-},
+    },
     "facultyPerformance": {
       "title": "Faculty Teaching Performance",
       "eyebrow": "Teaching review · Academic evidence",
@@ -982,7 +982,7 @@
       "syntheticFeedback": "DEMO ONLY — synthetic teaching feedback, not actual student responses.",
       "feedbackContext": "This is feedback evidence, not an overall teaching-quality rating.",
       "feedbackResponses": "{n} responses"
-},
+    },
     "indirectPo": {
       "title": "পরোক্ষ PO অর্জন",
       "eyebrow": "Learning outcomes · Survey evidence",
@@ -1079,7 +1079,7 @@
       "saveTarget": "Save indirect PO target",
       "targetSaveFailed": "The target could not be saved. Please retry.",
       "targetSaved": "Target saved. Updated results are being prepared."
-},
+    },
     "psoAttainment": {
       "title": "PSO অর্জন — প্রত্যক্ষ মূল্যায়ন",
       "eyebrow": "প্রোগ্রাম নির্দিষ্ট ফলাফল · মূল্যায়নের প্রমাণ",
@@ -2131,6 +2131,22 @@
       "directPoQuestion": "কোন প্রোগ্রামের ফলাফল লক্ষ্য পূরণ করছে দেখুন এবং অবদানকারী কোর্স ও CO প্রমাণ যাচাই করুন।",
       "consolidatedCoName": "সমন্বিত CO অর্জন",
       "consolidatedCoQuestion": "কোন কোর্সের ফলাফল লক্ষ্য পূরণ করছে দেখুন, তারপর মূল্যায়ন ও শিক্ষার্থীর প্রমাণ যাচাই করুন।",
+      "assessmentMethodologyName": "Outcome Assessment Methodology",
+      "assessmentMethodologyQuestion": "Review saved assessment instruments, weights, targets and calculation rules.",
+      "continuousAssessmentName": "Continuous Assessment",
+      "continuousAssessmentQuestion": "Compare internal assessments and their saved CO results.",
+      "studentProjectsName": "Student Project and Dissertation Performance",
+      "studentProjectsQuestion": "Review project allocation, individual assessment, team performance and project CO results.",
+      "graduationSuccessName": "Graduation Success Rate",
+      "paperQualityName": "Question Paper Quality",
+      "academicPerformanceIndexName": "Academic Performance Index",
+      "academicPerformanceIndexQuestion": "How do final-year academic performance and success compare across three cohorts?",
+      "paperQualityQuestion": "Review marks, CO alignment, saved Bloom tags and missing question metadata.",
+      "outcomeTrendsName": "PO / PSO Performance Trend",
+      "outcomeTrendsQuestion": "Compare recorded academic periods and cohorts against their saved targets.",
+      "outcomeHeatmapName": "CO / PO / PSO Attainment Heatmap",
+      "outcomeHeatmapQuestion": "See target-met, below-target and unavailable outcomes, then inspect each saved calculation.",
+      "graduationSuccessQuestion": "Verify original cohort admissions and graduation within the stipulated programme deadline.",
       "curriculumStructureName": "পাঠ্যক্রম কাঠামো রিপোর্ট",
       "curriculumStructureQuestion": "প্রতিটি ব্যাচের কোর্স সেমেস্টার ও পাঠ্যক্রম বিভাগ অনুযায়ী দেখুন।",
       "creditDistributionName": "পাঠ্যক্রমের ক্রেডিট বণ্টন",
@@ -2162,8 +2178,8 @@
       "packsQuestion": "Which frozen, dated reports have we issued, and are they still current?",
       "scorecardName": "Committee Scorecard",
       "scorecardQuestion": "How are we doing against our targets, and how much data stands behind each number?",
-      "digestName": "Weekly Summary Email",
-      "digestQuestion": "What would the weekly email say, and is it switched on?",
+      "digestName": "Automated Email Reporting System",
+      "digestQuestion": "Schedule reports, preview emails and track delivery.",
       "statusCompute": "খুললে হিসাব করা হয়"
     },
     "digest": {
@@ -2433,7 +2449,7 @@
         "subjectPass": "বিষয় অনুযায়ী পাশ %, সবচেয়ে কম আগে",
         "cgpaBands": "CGPA বণ্টন",
         "target": "লক্ষ্য {value}%",
-        "students": "শিক্ষার্থী",
+        "students": "students",
         "passPercent": "পাশ %",
         "band": "CGPA পরিসর",
         "failCount": "Failing results by subject",
@@ -2449,8 +2465,7 @@
         "heatmapNote": "Each cell shows the pass %, with the number of students under it. A darker red means a lower pass %. '<10' means fewer than 10 students, so nothing is shown. A dash means the subject was not taken that semester.",
         "gradeMix": "Grade mix by subject",
         "gradeMixNote": "Share of each grade within a subject; subjects from fewer than 10 students are not shown",
-        "gradeShare": "Share of grades",
-        "students": "students"
+        "gradeShare": "Share of grades"
       },
       "col": {
         "programme": "প্রোগ্রাম",
@@ -2489,6 +2504,23 @@
         "cgpa": "CGPA হলো দেখানো সেমেস্টারে প্রতিটি শিক্ষার্থীর ক্রমপুঞ্জিত CGPA। পরিসর নিচের মান থেকে উপরের মানের ঠিক আগ পর্যন্ত; 10 সর্বোচ্চ পরিসরে পড়ে।",
         "small": "{n} জনের কম শিক্ষার্থীর দল চিহ্নিত, কারণ একজন শিক্ষার্থী শতাংশ অনেক বদলে দিতে পারে।",
         "left": "যে ফলাফল নতুন করে তৈরি করতে হবে এবং গ্রেডহীন বিষয় বাদ। এই রিপোর্টে কোনো শিক্ষার্থীর নাম নেই।"
+      },
+      "ui": {
+        "eyebrow": "শিক্ষাগত ফলাফল · সেমেস্টার সারাংশ",
+        "intro": "উত্তীর্ণ ছাত্রদের দেখুন, বিষয় তুলনা করুন এবং প্রতিটি সংখ্যার পিছনের ফলাফল জানুন।",
+        "refresh": "রিপোর্ট রিফ্রেশ করুন",
+        "download": "ডাউনলোড",
+        "subjectsIncluded": "এই নির্বাচনে বিষয়",
+        "oneSubject": "একটি বিষয় · বিষয়ের র‍্যাঙ্কিং নেই",
+        "multipleSubjects": "বিষয় ট্যাবে বিস্তারিত ফলাফল দেখুন",
+        "singleSubjectFinding": "এই নির্বাচনে একটি বিষয় আছে। চিহ্নটি উত্তীর্ণ হারের লক্ষ্য দেখায়।",
+        "topSubjects": "{total}টি বিষয়ের মধ্যে {n}টি দেখানো হচ্ছে। সম্পূর্ণ তালিকার জন্য ডেটা দেখুন খুলুন।",
+        "historyHeatmap": "সেমেস্টার জুড়ে বিষয়ের ফলাফল তুলনা",
+        "subjectResults": "বিষয়ের ফলাফল",
+        "searchSubjects": "বিষয় খুঁজুন",
+        "matchingSubjects": "{total}টির মধ্যে {n}টি বিষয়",
+        "programmeResults": "প্রোগ্রামের ফলাফল",
+        "semesterComparison": "সেমেস্টার তুলনা"
       }
     },
     "studentSupport": {
@@ -2787,6 +2819,150 @@
       "button": "PDF ডাউনলোড করুন",
       "busy": "তৈরি হচ্ছে...",
       "failed": "ফাইলটি তৈরি করা যায়নি।"
+    },
+    "library": {
+      "title": "রিপোর্ট",
+      "subtitle": "সঠিক রিপোর্ট খুঁজুন। ফলাফল, শিখনফল এবং প্রতিষ্ঠানের কর্মক্ষমতা দেখুন।",
+      "workspaceViews": "রিপোর্ট কর্মক্ষেত্রের ভিউ",
+      "libraryView": "রিপোর্ট সংগ্রহ",
+      "performanceView": "কর্মক্ষমতার সারসংক্ষেপ",
+      "searchLabel": "রিপোর্ট খুঁজুন",
+      "searchPlaceholder": "রিপোর্ট খুঁজুন — শিক্ষার্থী, CO, নম্বর বা শিক্ষক",
+      "clearSearch": "অনুসন্ধান মুছুন",
+      "quickAccess": "দ্রুত প্রবেশ",
+      "pinnedCount": "{count}টি পিন করা রিপোর্ট",
+      "suggested": "প্রস্তাবিত রিপোর্ট",
+      "pinHint": "স্টার দিয়ে সর্বোচ্চ 6টি রিপোর্ট পিন করুন। এই ব্রাউজারে আপনার অ্যাকাউন্টের জন্য সংরক্ষিত থাকবে।",
+      "sessionOnly": "দ্রুত প্রবেশের পছন্দ এই সেশনে উপলব্ধ।",
+      "categoryLabel": "রিপোর্টের বিভাগ",
+      "browseByPurpose": "উদ্দেশ্য অনুযায়ী দেখুন",
+      "detailsHint": "খোলার আগে বিবরণ থেকে রিপোর্ট কী দেখায় জেনে নিন।",
+      "searchResults": "অনুসন্ধানের ফলাফল",
+      "reportCount": "{count}টি রিপোর্ট",
+      "sortLabel": "রিপোর্টের ক্রম",
+      "recommended": "প্রস্তাবিত ক্রম",
+      "alphabetical": "নাম A–Z",
+      "cardView": "কার্ড ভিউ",
+      "listView": "তালিকা ভিউ",
+      "historyLabel": "রিপোর্টের ইতিহাস",
+      "browseReports": "রিপোর্ট দেখুন",
+      "recentReports": "সম্প্রতি খোলা",
+      "resultsLabel": "মিলে যাওয়া রিপোর্ট",
+      "pin": "{name} পিন করুন",
+      "unpin": "{name} আনপিন করুন",
+      "pinLimit": "সর্বোচ্চ 6টি রিপোর্ট পিন করা যাবে। নতুনটি যোগ করতে একটি আনপিন করুন।",
+      "detailsFor": "{name}-এর বিবরণ",
+      "details": "বিবরণ",
+      "openReport": "রিপোর্ট খুলুন",
+      "paginationLabel": "রিপোর্টের পৃষ্ঠা",
+      "range": "{count}টি রিপোর্টের মধ্যে {start}–{end}",
+      "previousPage": "আগের পৃষ্ঠা",
+      "nextPage": "পরের পৃষ্ঠা",
+      "page": "পৃষ্ঠা {number}",
+      "noRecent": "এখনও কোনও রিপোর্ট খোলা হয়নি",
+      "noRecentHint": "সাম্প্রতিক তালিকায় যোগ করতে একটি রিপোর্ট খুলুন।",
+      "noResults": "কোনও রিপোর্ট পাওয়া যায়নি",
+      "noResultsHint": "অন্য শব্দ খুঁজুন অথবা সব রিপোর্ট নির্বাচন করুন।",
+      "showAll": "সব রিপোর্ট দেখান",
+      "aboutReport": "এই রিপোর্ট সম্পর্কে",
+      "closeDetails": "রিপোর্টের বিবরণ বন্ধ করুন",
+      "inputsTitle": "কী তথ্য প্রয়োজন",
+      "interpretationTitle": "কীভাবে পড়বেন",
+      "interpretationHint": "নির্বাচিত শিক্ষাগত পরিসর ও গণনার নিয়ম দেখুন। অনুপলব্ধ প্রমাণ নথিভুক্ত ফলাফল থেকে আলাদাভাবে দেখানো হয়।",
+      "relatedReports": "সম্পর্কিত রিপোর্ট",
+      "categories": {
+        "all": "সব রিপোর্ট",
+        "outcomes": "শিখনফল",
+        "students": "শিক্ষার্থীর কর্মক্ষমতা",
+        "curriculum": "পাঠ্যক্রম",
+        "faculty": "শিক্ষক",
+        "administration": "প্রশাসন"
+      },
+      "types": {
+        "analysis": "বিশ্লেষণ",
+        "overview": "সারসংক্ষেপ",
+        "register": "রেজিস্টার",
+        "comparison": "তুলনা",
+        "heatmap": "হিটম্যাপ",
+        "mapping": "ম্যাপিং",
+        "studentSupport": "শিক্ষার্থী সহায়তা",
+        "trends": "প্রবণতা",
+        "assessmentDesign": "মূল্যায়ন কাঠামো",
+        "distribution": "বণ্টন",
+        "structure": "কাঠামো",
+        "attainment": "অর্জন",
+        "methodology": "পদ্ধতি",
+        "assessment": "মূল্যায়ন",
+        "projects": "প্রকল্প",
+        "progression": "অগ্রগতি",
+        "directEvidence": "প্রত্যক্ষ প্রমাণ",
+        "surveyEvidence": "সমীক্ষার প্রমাণ",
+        "combinedEvidence": "সমন্বিত প্রমাণ",
+        "performance": "কর্মক্ষমতা",
+        "workload": "কাজের চাপ",
+        "results": "ফলাফল",
+        "readiness": "প্রস্তুতি",
+        "examinations": "পরীক্ষা",
+        "leadership": "নেতৃত্ব",
+        "evidence": "প্রমাণ",
+        "reporting": "রিপোর্টিং",
+        "explorer": "অনুসন্ধান"
+      },
+      "summaries": {
+        "result-analysis": "ব্যাচ, বিভাগ, শিক্ষার্থী বা শিক্ষক অনুযায়ী ফলাফল বুঝুন।",
+        "backlog-at-risk": "শিক্ষাগত সহায়তা প্রয়োজন এমন শিক্ষার্থীদের খুঁজুন।",
+        "attainment": "কোন শিখনফল লক্ষ্যমাত্রা পূরণ করছে দেখুন।",
+        "outcome-heatmap": "শক্তিশালী, লক্ষ্যের নিচে ও অনুপলব্ধ শিখনফল চিহ্নিত করুন।",
+        "outcome-trends": "বছর ও ব্যাচ অনুযায়ী শিখনফলের অর্জন তুলনা করুন।",
+        "paper-quality": "নম্বর, CO সংযোগ এবং প্রশ্নের নথিভুক্ত তথ্য দেখুন।",
+        "academic-performance-index": "তিন ব্যাচের চূড়ান্ত CGPA ও সাফল্য তুলনা করুন।",
+        "course-outcome-register": "কোর্সের CO বিবৃতি ও নথিভুক্ত তথ্য খুঁজুন।",
+        "programme-outcome-register": "PO ও PSO-এর সংজ্ঞা পড়ুন।",
+        "course-po-matrix": "প্রতিটি কোর্স কীভাবে PO-তে অবদান রাখে দেখুন।",
+        "credit-distribution": "সেমেস্টার ও পাঠ্যক্রমের উপাদান অনুযায়ী ক্রেডিট তুলনা করুন।",
+        "curriculum-structure": "ব্যাচের কোর্স, ঐচ্ছিক বিষয় ও প্রকল্প দেখুন।",
+        "consolidated-co": "অভ্যন্তরীণ ও বহিরাগত CO অর্জন একসঙ্গে দেখুন।",
+        "assessment-methodology": "মূল্যায়নের ওজন, লক্ষ্য এবং গণনার নিয়ম বুঝুন।",
+        "continuous-assessment": "অভ্যন্তরীণ মূল্যায়ন ও CO প্রমাণ তুলনা করুন।",
+        "student-projects": "দলীয় ও ব্যক্তিগত প্রকল্প মূল্যায়নের প্রমাণ দেখুন।",
+        "graduation-success": "নথিভুক্ত কর্মসূচির মেয়াদের মধ্যে সমাপ্তি যাচাই করুন।",
+        "direct-po": "PO অর্জন থেকে সংশ্লিষ্ট কোর্সের ফলাফলে যান।",
+        "pso-attainment": "প্রত্যক্ষ প্রমাণ থেকে PSO অর্জন দেখুন।",
+        "indirect-po": "সমীক্ষাভিত্তিক PO ফলাফল ও প্রতিক্রিয়ার পরিসর দেখুন।",
+        "final-po": "প্রত্যক্ষ ও পরোক্ষ PO অর্জনের সমন্বয় দেখুন।",
+        "faculty-performance": "প্রত্যেক শিক্ষকের কোর্সের ফলাফল ও প্রমাণ দেখুন।",
+        "faculty-teaching-load": "কোর্স বরাদ্দ, ক্রেডিট ও নথিভুক্ত শিক্ষণকাল দেখুন।",
+        "course-pass-percentage": "কোর্সের পাশের হার তুলনা ও অনুপস্থিত ফলাফল খুঁজুন।",
+        "data-check": "অসম্পূর্ণ কোর্স, মূল্যায়ন ও ফলাফলের রেকর্ড খুঁজুন।",
+        "board": "উত্তরপত্র মূল্যায়ন ও বকেয়া কাজ পর্যবেক্ষণ করুন।",
+        "scorecard": "প্রাতিষ্ঠানিক লক্ষ্য এবং সহায়ক প্রমাণ দেখুন।",
+        "packs": "প্রকাশিত রিপোর্ট স্ন্যাপশট ও সংরক্ষিত উৎস খুঁজুন।",
+        "digest": "রিপোর্টের সময়সূচি, প্রিভিউ ও বিতরণের রেকর্ড দেখুন।",
+        "by-view": "কোর্স, কর্মসূচি, ব্যাচ বা শিক্ষার্থী অনুযায়ী শিখনফল দেখুন।"
+      },
+      "inputs": {
+        "outcomes": {
+          "scope": "নির্বাচিত কর্মসূচি, বিভাগ, ব্যাচ ও কোর্স",
+          "evidence": "নথিভুক্ত শিখনফলের সংজ্ঞা, ম্যাপিং ও মূল্যায়নের প্রমাণ"
+        },
+        "students": {
+          "scope": "নির্বাচিত কর্মসূচি, ব্যাচ ও শিক্ষাবর্ষ",
+          "evidence": "শিক্ষার্থীর নথিভুক্ত ফলাফল ও প্রয়োজনীয় মূল্যায়নের প্রমাণ"
+        },
+        "curriculum": {
+          "scope": "কর্মসূচি, ব্যাচ ও সেমেস্টার",
+          "evidence": "কোর্সের তালিকা, ক্রেডিট ও নথিভুক্ত পাঠ্যক্রমের উপাদান"
+        },
+        "faculty": {
+          "scope": "শিক্ষক ও নির্বাচিত শিক্ষাগত পরিসর",
+          "evidence": "কোর্সের বরাদ্দ ও সংশ্লিষ্ট শিক্ষণ প্রমাণ"
+        },
+        "administration": {
+          "scope": "সংশ্লিষ্ট প্রতিষ্ঠান বা শিক্ষাগত পরিসর",
+          "evidence": "পরিচালন রেকর্ড ও রিপোর্ট-নির্দিষ্ট সেটিং"
+        }
+      },
+      "backlogName": "ব্যাকলগ ও ঝুঁকিপূর্ণ শিক্ষার্থী"
     }
   },
   "byView": {

@@ -1,0 +1,24 @@
+# Reports library UI
+
+The Reports landing page now opens a compact, searchable report library. The existing academic dashboard is retained in the Performance overview tab (`/admin/reports?dashboard=overview`). No report calculations, source records, API contracts or report names are changed by this UI work.
+
+The existing thirty navigation destinations are grouped into Learning outcomes (13), Student performance (7), Curriculum (2), Faculty (2) and Administration (6). These navigation counts are different from the document's coloured requirement counts; some requirements are nested in existing reports and operational pages also appear in the catalogue.
+
+Search matches translated names, concise purpose descriptions and aliases, with whole-word matching for short CO/PO queries. Sorting, card/list layouts, categories, recent-history filtering and pagination are supported. Desktop pages display six cards; narrow layouts display four. The Details drawer shows report purpose, evidence inputs, interpretation guidance and related reports. The drawer does not create additional report calculations or workflows.
+
+On phones the header stays compact and quick-access links are expandable, so report cards appear sooner without removing access to saved pins. The authenticated workspace loads together with its CSS through a client module boundary, avoiding the observed first-load stylesheet hydration failure. Recovery from an optional overview API error clears the previous error once new results arrive.
+
+Library navigation is independent of report-data API availability. Overview/result-analysis requests begin only when Performance overview is selected and are cancelled when leaving it. Standard verified-session authentication remains required. College Institute Admin accounts can access this workspace; backend report authorization remains unchanged. The existing scope parameters are retained in all report links. Search and browse state live in the URL and are restored when navigating back from a report. Native History updates avoid server navigations on each search keystroke.
+
+Quick access initially shows labelled suggestions, not invented usage history. Pins and recent report IDs are stored on the current browser, keyed by authenticated user ID and institute ID. Only known report IDs are accepted, with at most six pins and eight recent reports. No student names, marks, credentials or report payloads are stored. Recent IDs are persisted before navigation. Another account/institute starts with its own preferences. If browser storage is unavailable, the library remains usable for the session.
+
+All new labels and report-purpose summaries are provided in English, Hindi and Bengali. Existing colour treatment and report routes are preserved. The library does not claim that a report's academic data is complete or continuously refreshed.
+
+Focused checks: `node --test scripts/test-report-library.mjs scripts/test-reports-overview.mjs scripts/test-login-flow.mjs scripts/test-email-reporting.mjs`. These cover all thirty scoped destinations, filtering/sorting, invalid URL state, preference allowlists/account separation, pagination, rendered library states, locale completeness and retained overview/login/email behaviour. Browser evidence and production-build checks are recorded under `C:\Users\vimal\Downloads\reports-library-ui-20261215`.
+
+Verification on 15 December 2026: the focused suite plus `scripts/test-assessment-analysis.mjs` and `scripts/test-outcome-heatmap.mjs` passes all 41 checks. The final production build passes with 134 routes. Three cold loads, report navigation/back-state, persisted preferences/account separation, report-data API failure/recovery, mobile header height/overflow/quick-access expansion and preserved overview charts pass browser verification with controlled session/aggregate fixtures. No application backend data is written by these checks.
+
+
+Refinement on 16 December 2026: library and overview tabs sit beside the desktop title. Search, quick access and card spacing are tighter; report titles are 16px and descriptions 14px with stronger contrast. Every destination has its own identifying symbol, and Open report is a filled navy action. Desktop cards are shown six per page above 1350px and four at smaller widths. Phone actions have a 44px minimum height. The landing route uses the same tablet sidebar breakpoints as the report editor routes; its responsive override is applied after shared flex classes to prevent the desktop sidebar pushing content below the viewport.
+
+Evidence for this refinement is under `C:\Users\vimal\Downloads\reports-library-polish-20261216`: screenshots at eight widths (320?1897px), controlled production-browser checks, and responsive measurements. These are UI checks with mocked verified sessions and report responses, not a live database or end-to-end authentication validation.

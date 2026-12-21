@@ -50,7 +50,7 @@ export const SidebarBody = (props) => {
   );
 };
 
-export const DesktopSidebar = ({ className, children, compactAtTablet = false, ...props }) => {
+export const DesktopSidebar = ({ className, children, compactAtTablet = false, responsiveEditor = false, ...props }) => {
   const { open, animate } = useSidebar();
 
   return (
@@ -60,6 +60,7 @@ export const DesktopSidebar = ({ className, children, compactAtTablet = false, .
           "h-full py-4 overflow-y-auto sidebar-scroll bg-neutral-100 dark:bg-neutral-800 w-[300px] flex-shrink-0",
           compactAtTablet ? "hidden lg:flex lg:flex-col" : "hidden md:flex md:flex-col",
           className,
+          responsiveEditor && (compactAtTablet ? 'hidden lg:flex lg:flex-col' : 'hidden md:flex md:flex-col'),
 
         )}
         animate={{
@@ -98,7 +99,7 @@ export const DesktopSidebar = ({ className, children, compactAtTablet = false, .
   );
 };
 
-export const MobileSidebar = ({ className, children, compactAtTablet = false, ...props }) => {
+export const MobileSidebar = ({ className, children, compactAtTablet = false, responsiveEditor = false, ...props }) => {
   const { open, setOpen } = useSidebar();
 
   return (

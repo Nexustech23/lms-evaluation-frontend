@@ -1,0 +1,194 @@
+.catalogue {
+  --ink:#253e50;
+  --muted:#526b7d;
+  --line:#d7e2e8;
+  color:var(--ink);min-width:0;padding:0 30px 26px;
+}
+.libraryHeading {display:flex;align-items:center;justify-content:space-between;gap:24px;max-width:none!important;margin:0!important;padding:20px 30px 18px!important}
+.libraryHeading h1 {font-size:32px!important;line-height:1.2!important;letter-spacing:-.8px}
+.libraryHeading p {font-size:14px!important;color:#526b7d!important;line-height:1.6;margin-top:5px!important}
+.modeTabs {display:flex;align-items:center;gap:20px;margin:0 30px 7px;border-bottom:1px solid #e1d6ca}
+.modeTabs button {font:inherit;font-size:13px;padding:11px 0;border:0;border-bottom:2px solid transparent;background:none;color:#526b7d;cursor:pointer;min-height:40px}
+.modeTabs button[aria-pressed=true] {color:#253e50;font-weight:650;border-bottom-color:var(--reports-accent,#ed790a)}
+.libraryHeading .modeTabs {margin:0;gap:3px;border:1px solid #d1dde4;border-radius:10px;padding:4px;background:#ffffffc9;flex-shrink:0}
+.libraryHeading .modeTabs button {padding:8px 14px;min-height:36px;border:0;border-radius:7px;white-space:nowrap}
+.libraryHeading .modeTabs button[aria-pressed=true] {background:#253e50;color:white;box-shadow:0 2px 5px #20394b12}
+.search {display:flex;gap:12px;align-items:center;background:white;border:1px solid #cbd9e2;border-radius:10px;padding:0 16px;height:52px;box-shadow:0 2px 6px #3f526004}
+.search>svg {color:#577184;flex-shrink:0}
+.search input {flex:1;min-width:0;height:100%;background:transparent;border:0;font-size:15px;color:#253e50;outline:0}
+.search input::placeholder {color:#607588;opacity:1}
+.search kbd {font:12px 'Segoe UI',sans-serif;padding:2px 8px;border:1px solid #ccd9e2;border-radius:5px;color:#536c7e}
+.search button {border:0;background:#edf3f6;color:#496779;padding:8px;border-radius:6px;display:grid;place-items:center;min-width:34px;min-height:34px}
+.quick {margin:14px 0 18px}
+.sectionLabel {display:flex;gap:8px;align-items:center;margin-bottom:8px;font-size:12px}
+.sectionLabel>svg {color:#936d32}
+.sectionLabel h2 {font-size:13px;font-weight:650;margin:0}
+.sectionLabel>span {margin-left:auto;color:#526b7d;font-size:12px}
+.quickRows {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.quickRows>div {min-width:0}
+.quickLink {display:flex;align-items:center;gap:10px;min-height:46px;height:100%;padding:10px 13px;border:1px solid #d9ddd9;border-radius:8px;background:#ffffffbd;font-size:13px;font-weight:600;color:#294b60;transition:background .15s,border-color .15s}
+.quickLink>svg:first-child {flex-shrink:0;color:#52778b}
+.quickLink>svg:last-child {flex-shrink:0;margin-left:auto;color:#607c8d}
+.quickLink:hover {background:#fff;border-color:#88a7b7}
+.preferenceNote {font-size:12px;line-height:1.65;color:#526b7d;margin:8px 0 0}
+.quickToggle {display:none}
+.workspace {display:grid;grid-template-columns:185px minmax(0,1fr);gap:23px;align-items:start}
+.categories {border-right:1px solid #dfd6cc;padding-right:16px}
+.categories>h2 {font-size:11px;letter-spacing:1.2px;font-weight:650;margin:5px 0 12px;color:#526b7d}
+.categoryScroll {display:grid;gap:5px}
+.categoryScroll button {display:flex;align-items:center;gap:9px;text-align:left;background:transparent;border:1px solid transparent;border-radius:8px;padding:11px 10px;min-height:45px;width:100%;color:#496579;font-size:13px;line-height:1.45}
+.categoryScroll svg {flex-shrink:0}
+.categoryScroll small {margin-left:auto;min-width:23px;text-align:center;font-size:12px;background:#ffffffab;border-radius:5px;padding:3px 4px;color:#496579}
+.categoryScroll button[aria-pressed=true] {color:#fff;background:#253e50;box-shadow:0 3px 8px #203a5010}
+.categoryScroll button[aria-pressed=true] small {background:#ffffff1b;color:#fff}
+.categoryScroll button:not([aria-pressed=true]):hover {background:#fffaf4;border-color:#d9cfc2}
+.railNote {font-size:12px;line-height:1.75;color:#526b7d;border-top:1px solid #dfd6cc;margin-top:15px;padding:13px 7px}
+.main {min-width:0}
+.listHeader {display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 11px}
+.listHeader h2 {font-size:22px;font-weight:650;letter-spacing:-.4px;margin:0 0 4px;line-height:1.3}
+.listHeader p {font-size:12px;color:#526b7d;margin:0;line-height:1.5}
+.tools {display:flex;align-items:center;gap:9px}
+.tools select {background:#fffdf9;border:1px solid #cbd9e2;border-radius:7px;padding:9px 10px;color:#38596f;font-size:13px;max-width:170px;min-height:38px}
+.viewButtons {display:flex;padding:3px;border:1px solid #cbd9e2;border-radius:7px;background:#fffdf9}
+.viewButtons button {display:grid;place-items:center;width:33px;height:31px;border:0;background:transparent;color:#597487;border-radius:4px}
+.viewButtons button[aria-pressed=true] {color:#294a60;background:#e4edf2}
+.tabs {display:flex;gap:21px;border-bottom:1px solid #ded5cb;margin-bottom:13px}
+.tabs button {display:flex;align-items:center;gap:7px;font-size:13px;padding:0 0 9px;min-height:31px;border:0;border-bottom:2px solid transparent;background:transparent;color:#526b7d}
+.tabs button[aria-pressed=true] {border-bottom-color:var(--reports-accent,#ed790a);color:#263f53;font-weight:650}
+.tabs span {display:grid;place-items:center;font-size:11px;min-width:18px;height:18px;color:#526b7d;background:#ffffffa3;border-radius:4px;padding:0 4px}
+.grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card {background:white;border:1px solid #d5e0e7;border-radius:11px;padding:15px 16px 0;display:flex;flex-direction:column;min-width:0;min-height:176px;box-shadow:0 1px 3px #233e5003;transition:box-shadow .15s,border-color .15s}
+.card:hover {border-color:#8eacbb;box-shadow:0 5px 14px #2443510b}
+.cardTop {display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.icon {display:grid;place-items:center;width:36px;height:36px;border-radius:9px;background:#e9f1f8;color:#3e668e;flex-shrink:0}
+.card[data-category=students] .icon {background:#e6f2ed;color:#2d7560}
+.card[data-category=curriculum] .icon {background:#fcf0dc;color:#8e6424}
+.card[data-category=faculty] .icon {background:#f0eaf7;color:#73539c}
+.card[data-category=administration] .icon {background:#edf0f6;color:#506b8a}
+.type {font-size:12px;color:#526b7d;min-width:0;line-height:1.4}
+.pin {background:none;border:0;padding:7px;color:#627b8d;display:grid;place-items:center;margin-left:auto;flex-shrink:0;min-width:32px;min-height:32px;border-radius:7px}
+.pin:hover {background:#fff7e8;color:#986d27}
+.pin[aria-pressed=true] {color:#94651d}
+.pin[aria-pressed=true] svg {fill:#ffedc5}
+.pin:disabled {opacity:.4;cursor:default}
+.cardCopy {flex:1;min-width:0}
+.card h3 {font-weight:650;font-size:16px;line-height:1.4;margin:0;letter-spacing:-.15px}
+.title {color:#263f53;text-decoration:none}
+.title:hover {text-decoration:underline;text-underline-offset:3px}
+.cardCopy p {font-size:14px;line-height:1.6;color:#526b7d;margin:6px 0 12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cardFooter {display:flex;align-items:center;justify-content:space-between;border-top:1px solid #e7edf1;padding:9px 0;gap:12px;font-size:13px}
+.cardFooter button {background:none;border:0;border-radius:5px;padding:8px 0;color:#4a6376;font-size:inherit;min-height:34px}
+.cardFooter button:hover {color:#203e53;text-decoration:underline;text-underline-offset:3px}
+.open {display:flex;align-items:center;justify-content:center;gap:8px;background:#253e50;color:#fff;font-weight:600;text-decoration:none;border:1px solid #253e50;border-radius:7px;padding:7px 11px;min-height:34px;font-size:13px;white-space:nowrap;transition:background .15s}
+.open:hover,.openDetail:hover {background:#355a72;border-color:#355a72}
+.open svg {flex-shrink:0}
+.pager {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:15px;font-size:12px;color:#526b7d}
+.pager>div {display:flex;align-items:center;gap:5px}
+.pager button {display:grid;place-items:center;min-width:34px;height:34px;padding:0 9px;border:1px solid #cbd9e2;border-radius:6px;background:#ffffffbc;color:#496579;font-size:12px}
+.pager button:disabled {opacity:.4;cursor:default}
+.pager button[aria-current=page] {background:#253e50;color:white;border-color:#253e50}
+.empty {padding:34px 20px;text-align:center;border:1px dashed #b9cbd6;background:#ffffffad;border-radius:10px;color:#526b7d}
+.empty>svg {margin:0 auto 12px;color:#607c8e}
+.empty h3 {font-size:18px;color:#29475c;margin:0 0 9px;font-weight:650}
+.empty p {font-size:14px;line-height:1.7}
+.empty button {padding:10px 15px;background:#fff;border:1px solid #bdcfdc;color:#355b75;border-radius:7px;font-size:14px;margin-top:12px;min-height:40px}
+.list {grid-template-columns:1fr}
+.list .card {min-height:0;display:grid;grid-template-columns:36px minmax(0,1fr) 185px;gap:15px;align-items:center;padding:13px 15px}
+.list .cardTop {margin:0}
+.list .type,.list .pin {display:none}
+.list .cardCopy p {margin:4px 0 0}
+.list .cardFooter {border:0;padding:0}
+.drawer {position:fixed;inset:0 0 0 auto;margin:0;width:min(520px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;background:#fff;color:#253e50;border:0;border-left:1px solid #cbdbe5;padding:0;overflow:auto;box-shadow:-20px 0 80px #17354716}
+.drawer::backdrop {background:#1a3d5459;backdrop-filter:blur(2px)}
+.drawer>header {position:sticky;top:0;z-index:2;padding:16px 24px;border-bottom:1px solid #dce6ec;background:white;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.drawer>header>span {font-size:12px;letter-spacing:1px;color:#526b7d}
+.drawer>header button {display:grid;place-items:center;padding:9px;border:1px solid #cbdce6;background:white;color:#47677d;border-radius:7px;min-width:38px;min-height:38px}
+.drawerBody {padding:27px}
+.detailCategory {font-size:12px;letter-spacing:.5px;line-height:1.6;color:#526b7d}
+.drawerBody h2 {font-size:27px;line-height:1.35;letter-spacing:-.5px;font-weight:650;margin:12px 0 16px}
+.drawerBody p {font-size:14px;line-height:1.8;color:#526b7d}
+.drawerBody h3 {font-size:14px;font-weight:650;margin:24px 0 9px}
+.drawerBody ul {font-size:14px;line-height:1.8;color:#526b7d;list-style:disc;padding-left:18px}
+.related {display:grid;gap:8px}
+.related button {display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;border:1px solid #cfdfe8;padding:12px;border-radius:7px;color:#3d6179;background:#f9fbfc;font-size:14px;min-height:44px}
+.related svg {flex-shrink:0}
+.openDetail {display:flex;justify-content:center;align-items:center;gap:9px;margin-top:25px;padding:13px;border:1px solid #253e50;border-radius:8px;background:#253e50;color:#fff;text-decoration:none;font-size:14px;font-weight:600;min-height:46px}
+.catalogue button {cursor:pointer}
+.catalogue button:focus-visible,.catalogue a:focus-visible,.catalogue input:focus-visible,.catalogue select:focus-visible,.drawer :focus-visible {outline:3px solid #a16a15;outline-offset:3px}
+.srOnly {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:1350px) {
+  .catalogue {padding:0 24px 24px}
+  .libraryHeading {padding:18px 24px 16px!important;gap:18px}
+  .libraryHeading p {max-width:430px}
+  .grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .workspace {grid-template-columns:175px minmax(0,1fr);gap:18px}
+}
+@media(max-width:1100px) {
+  .libraryHeading {align-items:flex-start;flex-direction:column;gap:12px}
+  .libraryHeading p {max-width:none}
+  .workspace {display:block}
+  .categories {padding:0;border:0;margin-bottom:17px}
+  .categories>h2,.railNote {display:none}
+  .categoryScroll {display:flex;gap:7px;overflow:auto;padding:2px 0 7px;scrollbar-width:thin}
+  .categoryScroll button {width:auto;white-space:nowrap;flex-shrink:0;background:#fffaf4;border-color:#ddcfc0;padding:10px 12px}
+  .categoryScroll small {background:transparent;padding:0;min-width:0}
+  .quickRows {display:flex;gap:9px;overflow:auto;padding-bottom:4px;scrollbar-width:thin}
+  .quickRows>div {min-width:210px;max-width:270px;flex-shrink:0}
+  .quickLink {font-size:13px}
+}
+@media(max-width:760px) {
+  .catalogue {padding:0 14px 22px}
+  .libraryHeading {padding:16px 14px 14px!important;gap:12px}
+  .libraryHeading h1 {font-size:28px!important}
+  .libraryHeading p {display:none}
+  .libraryHeading .modeTabs {width:100%;justify-content:stretch}
+  .libraryHeading .modeTabs button {flex:1;font-size:12px;min-height:38px;padding:8px}
+  .modeTabs {margin-left:14px;margin-right:14px;gap:18px}
+  .modeTabs button {font-size:13px}
+  .libraryHeader {padding:12px 14px;gap:8px;flex-wrap:nowrap}
+  .libraryHeader>div:first-child {flex:1;min-width:0}
+  .libraryHeader>div:last-child {width:auto;flex-shrink:0;flex-wrap:nowrap}
+  .libraryHeader p {font-size:12px;gap:5px;flex-wrap:nowrap;white-space:nowrap;overflow:hidden}
+  .libraryHeader p>span:first-child {min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .libraryHeader p>span:not(:first-child) {flex-shrink:0}
+  .search {height:50px;padding:0 12px;gap:9px}
+  .search input {font-size:14px}
+  .search kbd {display:none}
+  .quick {margin:8px 0 12px}
+  .sectionLabel {margin:0;min-height:40px}
+  .sectionLabel h2 {display:none}
+  .sectionLabel>span {font-size:11px}
+  .quickToggle {display:flex;align-items:center;gap:6px;min-height:40px;padding:0;border:0;background:transparent;font-size:13px;color:#3d5e74;font-weight:600}
+  .quickToggle[aria-expanded=true] svg {transform:rotate(90deg)}
+  .quickRows {display:none}
+  .quickExpanded .quickRows {display:flex;margin-top:6px}
+  .quickLink {min-height:46px;font-size:13px}
+  .categories {margin-bottom:15px}
+  .categoryScroll button {font-size:13px;min-height:44px;padding:9px 11px;gap:7px}
+  .categoryScroll svg {width:16px;height:16px}
+  .categoryScroll small {font-size:11px}
+  .listHeader {gap:10px;margin-bottom:12px}
+  .listHeader h2 {font-size:21px}
+  .tools select {max-width:125px;font-size:12px;padding:8px;min-height:40px}
+  .viewButtons {display:none}
+  .tabs {gap:18px}
+  .tabs button {font-size:13px;min-height:38px}
+  .grid {grid-template-columns:1fr;gap:12px}
+  .card {min-height:0;padding:14px 15px 0}
+  .cardTop {margin-bottom:8px}
+  .pin {min-width:40px;min-height:40px}
+  .card h3 {font-size:16px}
+  .cardCopy p {font-size:14px;line-height:1.6;margin:6px 0 12px}
+  .cardFooter {font-size:14px;padding:8px 0}
+  .cardFooter button,.open {min-height:44px;font-size:14px}
+  .open {padding:9px 13px}
+  .pager {font-size:12px;flex-wrap:wrap;gap:12px}
+  .pager>div {gap:5px;flex-wrap:wrap}
+  .pager button {min-width:34px;height:38px;padding:0 8px;font-size:12px}
+  .list .card {grid-template-columns:36px minmax(0,1fr);padding:13px;gap:10px}
+  .list .cardFooter {grid-column:2;justify-content:flex-start;gap:22px}
+  .drawerBody {padding:23px}
+  .drawerBody h2 {font-size:25px}
+  .drawer>header button {min-width:44px;min-height:44px}
+}
+@media(prefers-reduced-motion:reduce) {.card,.open,.quickLink {transition:none}}
