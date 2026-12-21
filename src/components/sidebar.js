@@ -41,7 +41,9 @@ function darkenColor(hex = "#ff7f10", amount = 0.35) {
 export function SidebarDemo({ children }) {
   const { user, loading } = useContext(AuthContext);
   const pathname = usePathname();
-  const compactReportNav = ["/admin/reports/course-po-matrix", "/admin/reports/course-outcome-register", "/admin/reports/curriculum-structure", "/admin/reports/consolidated-co", "/admin/reports/direct-po", "/admin/reports/pso-attainment", "/admin/reports/indirect-po", "/admin/reports/final-po", "/admin/reports/faculty-performance"].includes(pathname);
+  const semesterReport = pathname === '/admin/reports/result-analysis';
+  const outcomeHeatmap = ['/admin/reports/outcome-attainment-heatmap','/admin/reports/outcome-performance-trend','/admin/reports/question-paper-quality','/admin/reports/academic-performance-index'].includes(pathname);
+  const compactReportNav = ["/admin/reports", "/admin/reports/outcome-attainment-heatmap", "/admin/reports/result-analysis", "/admin/reports/course-po-matrix", "/admin/reports/course-outcome-register", "/admin/reports/curriculum-structure", "/admin/reports/consolidated-co", "/admin/reports/graduation-success", "/admin/reports/student-projects", "/faculty/projects", "/admin/reports/assessment-methodology", "/admin/reports/continuous-assessment", "/admin/reports/direct-po", "/admin/reports/pso-attainment", "/admin/reports/indirect-po", "/admin/reports/final-po", "/admin/reports/faculty-performance"].includes(pathname);
   const isExamPage =
     pathname.includes("/mocktest/test-yourself/");
   const router = useRouter();
@@ -90,6 +92,14 @@ export function SidebarDemo({ children }) {
   }, [pathname]);
 
   useEffect(() => {
+    if(pathname !== '/faculty/subjects/co')return;
+    const media=window.matchMedia('(max-width: 767px)');
+    const collapse=()=>{if(media.matches)setOpen(false);};
+    collapse();media.addEventListener('change',collapse);
+    return ()=>media.removeEventListener('change',collapse);
+  }, [pathname]);
+
+  useEffect(() => {
     localStorage.setItem("sidebarExpanded", JSON.stringify(open));
   }, [open]);
 
@@ -129,7 +139,7 @@ export function SidebarDemo({ children }) {
     >
       {!isExamPage && (
         <Sidebar open={open} setOpen={setOpen}>
-          <SidebarBody compactAtTablet={compactReportNav} className="bg-white flex flex-col h-full overflow-hidden">
+          <SidebarBody responsiveEditor={pathname === '/admin/reports' || pathname === '/admin/reports/result-analysis' || outcomeHeatmap || semesterReport || pathname === '/faculty/subjects/co' || ['/admin/reports/consolidated-co','/admin/reports/assessment-methodology','/admin/reports/continuous-assessment','/admin/reports/student-projects','/admin/reports/graduation-success','/faculty/projects'].includes(pathname)} compactAtTablet={compactReportNav || semesterReport || outcomeHeatmap} className="bg-white flex flex-col h-full overflow-hidden">
             <div className="flex-shrink-0">
               <Logo
                 open={open}

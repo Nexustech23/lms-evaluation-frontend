@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import axios from "axios";
+import StudentDistribution from "./studentUi";
 import Link from "next/link";
 import s from "./co.module.css";
 
@@ -52,20 +52,11 @@ export function StudentHeatmap({students,codes,onSelect}){
 }
 
 export function CourseDetail({course,params,reportId}){
-  const t=useTranslations("reports.consolidatedCo"),[tab,setTab]=useState("outcomes"),[students,setStudents]=useState(null),[error,setError]=useState(false),[search,setSearch]=useState(""),[page,setPage]=useState(1),[selected,setSelected]=useState(null);
-  const key=JSON.stringify([reportId,course.id,search,page]);
-  useEffect(()=>{
-    if(tab!=="students")return;
-    const controller=new AbortController();let timer=setTimeout(()=>{
-      setError(false);axios.get("/api/reports/consolidated-co/students",{params:{...params,report_id:reportId,course:course.id,search,page},signal:controller.signal,withCredentials:true,timeout:20000})
-        .then(r=>{if(!controller.signal.aborted)setStudents({key,data:r.data});}).catch(()=>{if(!controller.signal.aborted)setError(true);});
-    },search?250:0);return()=>{clearTimeout(timer);controller.abort();};
-  },[tab,key,reportId,course.id,search,page]);
-  const current=students?.key===key?students.data:null;
+  const t=useTranslations("reports.consolidatedCo"),[tab,setTab]=useState("outcomes");
   const related=new URLSearchParams({...Object.fromEntries(Object.entries(params).filter(([,v])=>!!v)),subject_id:course.id});
   return <>
     <div className={s.context}>{course.programme} · {course.department} · {course.batch} · {t("semester")} {course.semester??"—"}</div>
-    <nav className={s.tabs} aria-label={t("courseViews")}>{["outcomes","students"].map(k=><button key={k} aria-pressed={tab===k} onClick={()=>setTab(k)}>{t(k)}</button>)}</nav>
+    <nav className={s.tabs} aria-label={t("courseViews")}>{["outcomes","students"].map(k=><button key={k} aria-pressed={tab===k} onClick={()=>setTab(k)}>{t(k)}</button>)}<Link href={`/admin/reports/consolidated-co?${new URLSearchParams({...Object.fromEntries(Object.entries(params).filter(([,v])=>!!v)),course:course.id,view:'coverage'})}`}>Assessment Coverage ↗</Link></nav>
     {tab==="outcomes"?<>
       {!!course.issues.length&&<div className={s.notice}><b>{t("setupRequired")}</b><ul>{course.issues.map(issue=><li key={issue}>{issue}</li>)}</ul></div>}
       <CoComparison course={course}/>
@@ -74,29 +65,19 @@ export function CourseDetail({course,params,reportId}){
       <details className={s.evidence}><summary>{t("assessmentEvidence")}</summary><p className={s.hint}>{t("surveyNote")}</p><div className={s.tableScroll}><table><thead><tr>{["exam","component","weight","eligible","excluded"].map(k=><th key={k}>{t(k)}</th>)}</tr></thead><tbody>{course.exams.map(e=><tr key={e.id}><td>{e.name}</td><td>{t(["internal","external","indirect","unknown"].includes(e.component)?e.component:"unknown")}</td><td>{format(e.weight)}%</td><td>{e.eligible}</td><td>{e.excluded}</td></tr>)}</tbody></table></div></details>
       <details className={s.evidence}><summary>{t("coDefinitions")}</summary>{course.cos.map(co=><p key={co.code}><b>{co.code}</b> · {co.description||"—"}</p>)}</details>
       <div className={s.related}><Link href={`/admin/reports/course-outcome-register?${related}`}>{t("register")} ↗</Link><Link href={`/admin/reports/course-po-matrix?${related}`}>{t("mapping")} ↗</Link></div>
-    </>:<>
-      <p className={s.notice}>{t("privacy")}</p><p className={s.hint}>{t("studentHint")}</p>
-      <div className={s.heatLegend} aria-label="0% – 100%"><span>0%</span><i/><span>100%</span><span>— {t("unassessed")}</span></div>
-      <label className={s.search}>{t("findStudent")}<input type="search" value={search} maxLength={150} onChange={e=>{setSearch(e.target.value);setPage(1);setSelected(null);}}/></label>
-      {error?<p role="alert">{t("error")}</p>:!current?<p role="status">{t("loadingStudents")}</p>:<>
-        <StudentHeatmap students={current.students.items} codes={course.cos.map(c=>c.code)} onSelect={setSelected}/>
-        {!current.students.total&&<p>{t("noStudents")}</p>}
-        <nav className={s.pager}><button disabled={current.students.page<=1} onClick={()=>{setPage(n=>n-1);setSelected(null);}}>{t("previous")}</button><span>{t("page",{page:current.students.page,pages:current.students.pages})}</span><button disabled={current.students.page>=current.students.pages} onClick={()=>{setPage(n=>n+1);setSelected(null);}}>{t("next")}</button></nav>
-      </>}
-      {selected&&<section className={s.studentEvidence}><h3>{selected.name} · {t("roll")} {selected.roll_no||"—"}</h3><p>{t("questionEvidence")}</p>{selected.exams.map(exam=><details key={exam.id}><summary>{exam.name}</summary><div className={s.tableScroll}><table><thead><tr><th>{t("question")}</th><th>{t("co")}</th><th>{t("obtained")}</th><th>{t("maximum")}</th></tr></thead><tbody>{exam.questions.flatMap(q=>q.cos.map((co,i)=><tr key={`${q.question_no}-${co.co_code}-${i}`}><td>{q.question_no}</td><td>{co.co_code}</td><td>{format(co.obtained_marks)}</td><td>{format(co.max_marks)}</td></tr>))}</tbody></table></div></details>)}</section>}
-    </>}
+    </>:<StudentDistribution key={`${reportId}:${course.id}`} course={course} params={params} reportId={reportId}/>}
   </>;
 }
 
 export function CourseExplorer({data,params,reportId,onCourse}){
   const t=useTranslations("reports.consolidatedCo"),[selected,setSelected]=useState(null),dialog=useRef(null),trigger=useRef(null);
   useEffect(()=>{if(selected)dialog.current?.showModal();},[selected]);
-  function open(row,event){trigger.current=event.currentTarget;setSelected(row);}
+  function open(row,event){trigger.current=event.currentTarget;setSelected({...row,_reportId:reportId});}
   return <section className={s.panel}><div className={s.sectionHeading}><div><h2>{t("explore")}</h2><p className={s.hint}>{t("matching",{total:data.courses.total})}</p></div><select aria-label={t("resultStatus")} value={params.status||"all"} onChange={e=>onCourse({status:e.target.value,page:""})}>{["all","ready","attention"].map(k=><option key={k} value={k}>{t(k)}</option>)}</select></div>
     <p className={s.hint}>{t("listScopeHint")}</p>
     <div className={s.courseList}>{data.courses.items.map(row=><button key={row.id} className={s.courseRow} onClick={event=>open(row,event)} aria-haspopup="dialog"><span><b>{row.name}</b><small>{row.code||"—"} · {row.department} · {row.batch} · {t("semester")} {row.semester??"—"}</small></span><span className={row.status==="ready"?s.good:s.warning}>{row.status==="ready"?t("metOf",{met:row.met,total:row.assessed}):t("setupRequired")}</span><span aria-hidden="true">↗</span></button>)}</div>
     {!data.courses.total&&<p className={s.empty}>{t("noCourses")}</p>}
     <nav className={s.pager}><button disabled={data.courses.page<=1} onClick={()=>onCourse({page:String(data.courses.page-1)})}>{t("previous")}</button><span>{t("page",{page:data.courses.page,pages:data.courses.pages})}</span><button disabled={data.courses.page>=data.courses.pages} onClick={()=>onCourse({page:String(data.courses.page+1)})}>{t("next")}</button></nav>
-    <dialog ref={dialog} className={s.dialog} aria-labelledby="co-detail-title" onClose={()=>{setSelected(null);trigger.current?.focus();}}>{selected&&<><header><h2 id="co-detail-title">{selected.name}</h2><button autoFocus aria-label={t("close")} onClick={()=>dialog.current.close()}>×</button></header><div className={s.dialogBody}><CourseDetail key={selected.id} course={selected} reportId={reportId} params={{programme:params.programme,batch:params.batch,semester:params.semester}}/></div></>}</dialog>
+    <dialog ref={dialog} className={s.dialog} aria-labelledby="co-detail-title" onClose={()=>{setSelected(null);trigger.current?.focus();}}>{selected&&<><header><h2 id="co-detail-title">{selected.name}</h2><button autoFocus aria-label={t("close")} onClick={()=>dialog.current.close()}>×</button></header><div className={s.dialogBody}><CourseDetail key={selected.id} course={selected} reportId={selected._reportId} params={{programme:params.programme,batch:params.batch,semester:params.semester}}/></div></>}</dialog>
   </section>;
 }

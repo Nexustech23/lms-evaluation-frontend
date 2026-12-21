@@ -6,13 +6,19 @@ import vm from 'node:vm';
 const require=createRequire(import.meta.url),React=require('react'),{renderToStaticMarkup}=require('react-dom/server'),{transformSync}=require('next/dist/compiled/babel/core');
 const labels=JSON.parse(readFileSync(new URL('../src/messages/en.json',import.meta.url),'utf8')).reports.consolidatedCo;
 const compile=file=>transformSync(readFileSync(new URL(`../src/app/admin/reports/consolidated-co/${file}`,import.meta.url),'utf8'),{filename:file,babelrc:false,configFile:false,presets:[['next/babel',{'preset-env':{modules:'commonjs'},'preset-react':{runtime:'automatic'}}]]}).code;
-const module={exports:{}};
-vm.runInNewContext(compile('coUi.js'),{module,exports:module.exports,URLSearchParams,require:name=>{
+const modules={};
+function load(file){
+ const module={exports:{}};modules[file]=module;
+ vm.runInNewContext(compile(file),{module,exports:module.exports,URLSearchParams,require:name=>{
  if(name.endsWith('.css'))return {__esModule:true,default:new Proxy({},{get:(_,k)=>String(k)})};
+ if(name==='./studentUi')return (modules['studentUi.js']||load('studentUi.js')).exports;
+ if(name==='../scope')return {useDownload:()=>({busy:'',failed:false,run:()=>{}})};
  if(name==='next/link')return {__esModule:true,default:({children,...props})=>React.createElement('a',props,children)};
  if(name==='next-intl')return {useTranslations:()=> (key,args={})=>{assert.equal(typeof labels[key],'string',key);return labels[key].replace(/\{(\w+)\}/g,(_,k)=>{assert.ok(k in args,key);return args[k];});}};
  return require(name);
-}});
+ }});return module;
+}
+const module=load('coUi.js');
 const {OverviewCharts,CoComparison,StudentHeatmap,CourseDetail,CourseExplorer}=module.exports;
 const render=(C,props)=>renderToStaticMarkup(React.createElement(C,props));
 const co=(score)=>({code:'CO1',description:'Apply physics',score,target:2,attained:score===null?null:score>=2,components:{internal:{level:3,contribution:1.2},external:{level:1,contribution:.6}}});
@@ -21,6 +27,17 @@ test('page compiles; overview graphs display within-course counts without averag
  assert.ok(compile('page.js'));
  const markup=render(OverviewCharts,{data:{chart:[{...course,met:0,assessed:1}],summary:{courses:2,usable:1,attention:1}},onCourse:()=>{},onAttention:()=>{}});
  assert.match(markup,/0 of 1 targets met/);assert.match(markup,/1 usable courses; 1 need attention/);assert.doesNotMatch(markup,/NaN|Infinity|<script>/);
+});
+
+test('student distribution graph shows range counts and keeps missing scores distinct',()=>{
+ const {StudentDistributionChart,StudentScoreTable}=load('studentUi.js').exports;
+ const bands=[{id:'under40',label:'0–<40%'},{id:'40to60',label:'40–<60%'},{id:'60to70',label:'60–<70%'},{id:'70plus',label:'70–100%'},{id:'not_assessed',label:'Not assessed'}];
+ const data={bands,total:4,rows:[{code:'CO1',total:4,assessed:3,counts:{under40:1,'40to60':1,'60to70':0,'70plus':1,not_assessed:1}}]};
+ const markup=render(StudentDistributionChart,{data,onSelect:()=>{},selectedCo:'CO1',selectedBand:'under40'});
+ assert.match(markup,/CO1, 0–&lt;40%: 1 students/);assert.match(markup,/CO1, Not assessed: 1 students/);assert.match(markup,/width:25%/);assert.match(markup,/not programme cohort/);assert.doesNotMatch(markup,/NaN|Infinity/);
+ const table=render(StudentScoreTable,{students:[{key:'1',name:'Student <b>',roll_no:'R01',enrollment_no:'E01',matched:false,distribution_values:{CO1:{percent:0,band:'under40'},CO2:{percent:null,band:'not_assessed'}}}],codes:['CO1','CO2'],onSelect:()=>{}});
+ assert.match(table,/Student &lt;b&gt;/);assert.match(table,/R01/);assert.match(table,/E01/);assert.match(table,/0%/);assert.match(table,/Not assessed/);assert.match(table,/Roster unmatched/);
+ const empty=render(StudentDistributionChart,{data:{...data,total:0,rows:[]},onSelect:()=>{}});assert.match(empty,/No eligible student evidence/);assert.doesNotMatch(empty,/NaN|Infinity/);
 });
 test('empty report has explicit empty graph state without fabricated bars',()=>{
  const markup=render(OverviewCharts,{data:{chart:[],summary:{courses:0,usable:0,attention:0}},onCourse:()=>{},onAttention:()=>{}});
