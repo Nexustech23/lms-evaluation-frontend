@@ -7,6 +7,8 @@ import { IconEye, IconEyeOff } from "@tabler/icons-react";
 import { Mail, Lock } from "lucide-react";
 import Spinner from "@/components/ui/Spinner";
 import { AuthContext } from "@/app/AuthContext";
+import {requestLogin} from "@/lib/loginFlow";
+import {useLoginRedirect} from "@/lib/useLoginRedirect";
 
 export default function MyCareerGuruLoginPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -14,40 +16,33 @@ export default function MyCareerGuruLoginPage() {
   const [redirecting, setRedirecting] = useState(false);
   const [error, setError] = useState("");
   const router = useRouter();
+  const redirect=useLoginRedirect();
   const { fetchUser } = useContext(AuthContext);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
     setError("");
+    setRedirecting(false);
 
     const formData = new FormData(e.target);
     const email = formData.get("email");
     const password = formData.get("password");
 
     try {
-      const response = await fetch(`/api/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ email, password }),
-      });
-      const data = await response.json();
-
-      if (!response.ok || data?.error) {
-        setError(data?.error || "Invalid email or password.");
-        return;
-      }
-
-      await fetchUser();
+      await requestLogin(email,password);
+      router.prefetch('/self-learner/dashboard');
+      const current=await fetchUser({strict:true});
+      if(!current)throw new Error('Your session changed. Please sign in again.');
       setRedirecting(true);
       // MyCareerGuru's own door always lands on the self-learner
       // experience — institute students who came in this way, or who
       // reach it via their institute's MyCareerGuru sidebar link, share
       // the exact same dashboard; access itself is enforced server-side
       // (see app.api.deps.can_use_mycareerguru), not by this redirect.
-      router.push("/self-learner/dashboard");
+      redirect("/self-learner/dashboard");
     } catch (err) {
+      setRedirecting(false);
       setError(err?.message || "Something went wrong. Please try again.");
     } finally {
       setLoading(false);

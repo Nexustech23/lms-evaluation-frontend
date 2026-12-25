@@ -7,28 +7,15 @@ import { ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, ChartNoAxesCombined, Chec
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, Line, LineChart,
   ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import styles from "./overview.module.css";
+import {reportHref} from "./reportLibraryModel";
+export {reportHref} from "./reportLibraryModel";
 
-const REPORTS = [
-  ["result-analysis", "resultAnalysisName", "result-analysis"],
-  ["backlog-at-risk", "backlogName", "backlog-at-risk"],
-  ["attainment", "attainmentName", "attainment"],
-  ["data-check", "dataCheckName", "data-check"],
-  ["board", "boardName", "evaluation-board"],
-  ["scorecard", "scorecardName", "scorecard"],
-  ["packs", "packsName", "evidence-packs"],
-  ["digest", "digestName", "weekly-summary"],
-  ["by-view", "byViewName", "by-view"],
-];
-const PATHS = Object.fromEntries(REPORTS.map(([key, , path]) => [key, `/admin/reports/${path}`]));
 const EXTRA = { low_pass_programmes: "view=programmes", at_risk: "segment=at-risk" };
 const MARK = "#456a94", FAIL = "#b96058", GRID = "#e7dfd6";
 const TICK = { fontSize: 12, fill: "#627184" };
 const TOOLTIP = { border: "1px solid #e7d7c7", borderRadius: 8, fontSize: 13 };
 export const present = (value) => typeof value === "number" && Number.isFinite(value);
 
-export function reportHref(key, query = "", extra = "") {
-  return PATHS[key] ? `${PATHS[key]}${query}${extra ? `${query ? "&" : "?"}${extra}` : ""}` : null;
-}
 
 export function overviewSubjects(overview, analysis) {
   if (!analysis || ["programme", "batch", "semester"].some((key) =>
@@ -127,7 +114,6 @@ export function OverviewSkeleton({ label }) {
 
 export function ReportsDashboard({ data, analysis, requestedScope, analysisLoading, analysisFailed, onRetry }) {
   const t = useTranslations("reports");
-  const bv = useTranslations("byView");
   const locale = useLocale();
   const nf = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
   const num = (value) => present(value) ? nf.format(value) : "—";
@@ -257,19 +243,6 @@ export function ReportsDashboard({ data, analysis, requestedScope, analysisLoadi
         {present(target) && subjects.length > 0 && <p className={styles.chartNote}>{t("executive.subjectTarget", { value: num(target) })}</p>}
       </section>
     </div>
-    <nav className={styles.library} aria-label={t("catalogue.title")}><h2>{t("executive.explore")}</h2>
-      {REPORTS.map(([key, label]) => <Link href={reportHref(key, query)} key={key}>
-        <span className={styles.reportName}>
-          {key === "backlog-at-risk"
-            ? t("backlog.title", { label: data.labels?.backlog || t("tile.backlogs") })
-            : key === "by-view"
-              ? bv("title")
-              : t(`catalogue.${label}`)}
-          <ArrowUpRight size={14} aria-hidden="true" /></span>
-        <span className={styles.reportDescription}>
-          {key === "by-view" ? bv("intro") : t(`catalogue.${label.replace(/Name$/, "Question")}`)}
-        </span></Link>)}
-    </nav>
     <details className={styles.definitions}><summary>{t("definitions.title")}</summary><ul>
       <li>{t("definitions.pass")}</li><li>{t("definitions.cgpa")}</li>
       <li>{t("definitions.backlogs", { grades: rules.fail_grades.join("/") })}</li>

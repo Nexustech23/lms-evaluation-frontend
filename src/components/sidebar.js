@@ -41,12 +41,17 @@ function darkenColor(hex = "#ff7f10", amount = 0.35) {
 export function SidebarDemo({ children }) {
   const { user, loading } = useContext(AuthContext);
   const pathname = usePathname();
+  const semesterReport = pathname === '/admin/reports/result-analysis';
+  const outcomeHeatmap = ['/admin/reports/outcome-attainment-heatmap','/admin/reports/outcome-performance-trend','/admin/reports/question-paper-quality','/admin/reports/academic-performance-index'].includes(pathname);
+  const compactReportNav = ["/admin/reports", "/admin/reports/outcome-attainment-heatmap", "/admin/reports/result-analysis", "/admin/reports/course-po-matrix", "/admin/reports/course-outcome-register", "/admin/reports/curriculum-structure", "/admin/reports/consolidated-co", "/admin/reports/graduation-success", "/admin/reports/student-projects", "/faculty/projects", "/admin/reports/assessment-methodology", "/admin/reports/continuous-assessment", "/admin/reports/direct-po", "/admin/reports/pso-attainment", "/admin/reports/indirect-po", "/admin/reports/final-po", "/admin/reports/faculty-performance"].includes(pathname);
   const isExamPage =
     pathname.includes("/mocktest/test-yourself/");
   const router = useRouter();
   const t = useTranslations("sidebar");
   const [open, setOpen] = useState(true);
   const [openDropdown, setOpenDropdown] = useState(null);
+
+
 
   const color = user?.color || "#ff7f10";
   // MyCareerGuru (self-learner) uses a fixed blue active state + clean pill geometry
@@ -72,6 +77,27 @@ export function SidebarDemo({ children }) {
     const saved = localStorage.getItem("sidebarExpanded");
     if (saved !== null) setOpen(JSON.parse(saved));
   }, []);
+
+  useEffect(() => {
+    if (!compactReportNav) return;
+    const media = window.matchMedia("(max-width: 1023px)");
+    const collapse = () => { if (media.matches) setOpen(false); };
+    collapse(); media.addEventListener("change", collapse);
+    return () => media.removeEventListener("change", collapse);
+  }, [compactReportNav]);
+
+  // On a phone the menu covers the page, so this report opens with it closed.
+  useEffect(() => {
+    if (pathname === "/admin/reports/faculty-teaching-load" && window.matchMedia("(max-width: 767px)").matches) setOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if(pathname !== '/faculty/subjects/co')return;
+    const media=window.matchMedia('(max-width: 767px)');
+    const collapse=()=>{if(media.matches)setOpen(false);};
+    collapse();media.addEventListener('change',collapse);
+    return ()=>media.removeEventListener('change',collapse);
+  }, [pathname]);
 
   useEffect(() => {
     localStorage.setItem("sidebarExpanded", JSON.stringify(open));
@@ -107,13 +133,13 @@ export function SidebarDemo({ children }) {
 
   return (
     <div
-      className="flex flex-col md:flex-row w-full h-screen overflow-hidden"
+      className={cn("flex flex-col w-full h-screen overflow-hidden", compactReportNav ? "lg:flex-row" : "md:flex-row")}
       data-reports-overview={pathname?.startsWith("/admin/reports") ? "true" : undefined}
       style={{ backgroundColor: withAlpha(color, 0.12) }}
     >
       {!isExamPage && (
         <Sidebar open={open} setOpen={setOpen}>
-          <SidebarBody className="bg-white flex flex-col h-full overflow-hidden">
+          <SidebarBody responsiveEditor={pathname === '/admin/reports' || pathname === '/admin/reports/result-analysis' || outcomeHeatmap || semesterReport || pathname === '/faculty/subjects/co' || ['/admin/reports/consolidated-co','/admin/reports/assessment-methodology','/admin/reports/continuous-assessment','/admin/reports/student-projects','/admin/reports/graduation-success','/faculty/projects'].includes(pathname)} compactAtTablet={compactReportNav || semesterReport || outcomeHeatmap} className="bg-white flex flex-col h-full overflow-hidden">
             <div className="flex-shrink-0">
               <Logo
                 open={open}

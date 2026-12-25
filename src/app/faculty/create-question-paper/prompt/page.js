@@ -17,6 +17,7 @@ import { AuthContext } from "@/app/AuthContext";
 import { STAGES } from "@/lib/question-paper/constants";
 import { withAlpha, darkenColor } from "@/lib/question-paper/colorHelpers";
 import { buildPreviewHtml } from "@/lib/question-paper/previewBuilder";
+import { qualityPayload } from "@/lib/question-paper/qualityMetadata";
 import { startRecoverablePolling } from "@/lib/pollBackoff";
 
 import Navbar from "@/components/ui/Navbar";
@@ -161,6 +162,7 @@ export default function QuestionPaperGenerator() {
   const [reviewNotes, setReviewNotes] = useState(null);
   const [docxFilename, setDocxFilename] = useState("question_paper.docx");
   const [generationMeta, setGenerationMeta] = useState({});
+  const [qualitySource, setQualitySource] = useState(null);
   const [generationStep, setGenerationStep] = useState("");
 
   // ── UI loading flags ──────────────────────────────────────────────────────
@@ -369,6 +371,7 @@ export default function QuestionPaperGenerator() {
         withCredentials: true,
       });
       const data = res.data.questionPaper;
+      setQualitySource(data.qualityMetadata || null);
 
       // ── Populate all metadata ────────────────────────────────────────────
       setExamType(data.examType || "");
@@ -511,6 +514,7 @@ export default function QuestionPaperGenerator() {
     setReviewNotes(null);
     setDocxFilename("question_paper.docx");
     setGenerationMeta({});
+    setQualitySource(null);
     setIsSaved(false);
     setCoursePlannerFile(null);
     setSubjectNameInput("");
@@ -720,6 +724,7 @@ export default function QuestionPaperGenerator() {
         .join("");
 
       setEditorContent(formatted);
+      setQualitySource(result.blueprint ? {blueprint:result.blueprint,plannedSections:sections,sourceHtml:formatted} : null);
 
       // Async preview diagram loader
       const renderDiagramPreviews = async (text) => {
@@ -826,6 +831,7 @@ export default function QuestionPaperGenerator() {
       renderDiagramPreviews(paperText)
         .then((htmlWithDiagrams) => {
           setEditorContent(htmlWithDiagrams);
+          setQualitySource(result.blueprint ? {blueprint:result.blueprint,plannedSections:sections,sourceHtml:htmlWithDiagrams} : null);
         })
         .catch((err) => {
           console.error("Async preview render failed:", err);
@@ -949,6 +955,7 @@ export default function QuestionPaperGenerator() {
     const toastId = toast.loading("Saving question paper...");
     try {
       const payload = {
+        qualityMetadata: qualityPayload(qualitySource),
         editorContent,
         instituteName: previewMeta.instituteName,
         departmentName: previewMeta.departmentName,

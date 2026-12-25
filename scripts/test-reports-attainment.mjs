@@ -87,3 +87,9 @@ test('interrupted or error streams cannot masquerade as completed reports', asyn
   await assert.rejects(readAttainmentStream(new Response('event: error\ndata: {}\n\n'), () => {}), /request/);
   await assert.rejects(readAttainmentStream(new Response('', { status: 403 }), () => {}), /college/);
 });
+
+test("linked course scope uses the exact offering ID", () => {
+  const course={id:"course-a",name:"Physics",status:"ok",co:[],po:{}};
+  assert.equal(courseMatches(course,{course:"course-a"},60),true);
+  assert.equal(courseMatches(course,{course:"course-b"},60),false);
+});

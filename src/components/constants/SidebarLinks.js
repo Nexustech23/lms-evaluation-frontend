@@ -105,24 +105,24 @@ export const getSidebarLinks = (role, user, t) => {
     ...(role === ROLES.INSTITUTE_ADMIN
       ? [
         {
-          label: "Dashboard",
+          label: t("admin.dashboard"),
           href: "/admin/dashboard",
           icon: <IconHome />,
         },
 
         {
-          label: "Schools & Departments",
+          label: t("admin.schools"),
           href: "/admin/school",
           icon: <IconBuilding />,
         },
 
         {
-          label: "Faculty",
+          label: t("admin.faculty"),
           href: "/admin/faculty",
           icon: <IconUsers />,
         },
         {
-          label: "Academic Results",
+          label: t("admin.academicResults"),
           href: "/admin/academicResults",
           icon: <IconUserPlus />,
         },
@@ -131,25 +131,25 @@ export const getSidebarLinks = (role, user, t) => {
           ? []
           : [
             {
-              label: "Academic Transcript",
+              label: t("admin.academicTranscript"),
               href: "/admin/academic-transcript",
               icon: <IconCertificate />,
             },
           ]),
         {
           // A school grades by marks bands, not by class ranking, so its page is just "Grading".
-          label: isSchool(user) ? "Grading" : "Relative Grading",
+          label: t(isSchool(user) ? "admin.grading" : "admin.relativeGrading"),
           href: "/admin/relativeGrades",
           icon: <IconChartBar />,
         },
 
         {
-          label: "Student",
+          label: t("admin.student"),
           href: "/admin/enroll",
           icon: <IconUserPlus />,
         },
         {
-          label: "Activity Logs",
+          label: t("admin.activityLogs"),
           href: "/admin/activity-logs",
           icon: <IconHistory />,
         },
@@ -158,7 +158,7 @@ export const getSidebarLinks = (role, user, t) => {
         ...(user?.hasCOAccess
           ? [
             {
-              label: "Course Outcome",
+              label: t("admin.courseOutcome"),
               href: "/admin/co",
               icon: <IconChecklist />,
             },
@@ -168,7 +168,7 @@ export const getSidebarLinks = (role, user, t) => {
         ...(instituteTypeOf(user) === COLLEGE
           ? [
             {
-              label: "Reports",
+              label: t("admin.reports"),
               href: "/admin/reports",
               icon: <IconFileAnalytics />,
             },
@@ -191,6 +191,7 @@ export const getSidebarLinks = (role, user, t) => {
           href: "/faculty/subjects",
           icon: <IconBook2 />,
         },
+        { label: "Projects & Dissertations", href: "/faculty/projects", icon: <IconBook2 /> },
         {
           label: "Academics",
           href: "/faculty/academics",
@@ -229,6 +230,11 @@ export const getSidebarLinks = (role, user, t) => {
               label: "Evaluation Parameters",
               href: "/faculty/evaluation-parameter",
               icon: <IconSettings />,
+            },
+            {
+              label: "Tag Questions",
+              href: "/faculty/question-tags",
+              icon: <IconChecklist />,
             },
             {
               label: "Upload Answer Scripts",

@@ -30,3 +30,13 @@
 .skin td,.skin th{overflow-wrap:normal}
 /* the "Showing ..." line under the filters needs a little air when the filters sit inside a card */
 .skin [class*="overview_metadata"]{margin-top:6px}
+
+/* Opt-in compact frame for the CO register; other reports keep their existing layout. */
+.compactHeader .crumbs{color:#d3e1ed;min-width:0;line-height:1.4}
+.compactHeader .crumbs a{color:#d3e1ed}.compactHeader .crumbs [aria-current]{color:#fff}
+.compactHeader .crumbs a:focus-visible{outline-color:#ffc68e}
+@media(max-width:600px){
+  .skin .compactHeader{flex-wrap:nowrap;padding:10px 14px;gap:12px;min-height:54px}
+  .compactHeader .crumbs{font-size:11px;flex:1}.compactHeader .compactActions{width:auto;flex-shrink:0;gap:0}
+  .compactHeader .compactActions button{font-size:11px}
+}

@@ -10,6 +10,7 @@ import { FaArrowLeft } from "react-icons/fa";
 import { useTranslations } from "next-intl";
 import { AuthContext } from "@/app/AuthContext";
 import { mergeCoImport } from "@/lib/coImport";
+import {editableCOs,normalizeMapping,mappingColumns,mappingDraft,changeMapping,normalOutcomeCode} from "@/lib/coMappingEditor";
 
 // Lazy-load SheetJS (~500KB) — only when the user uploads a CO spreadsheet (Phase 5.3).
 let _xlsxPromise;
@@ -26,6 +27,12 @@ const Page = () => {
   const [parsing, setParsing]   = useState(false);
 
   const [programmePOs, setProgrammePOs] = useState([]);
+  const [programmePSOs,setProgrammePSOs]=useState([]);
+  const [definitionStatus,setDefinitionStatus]=useState({});
+  const [mappingToken,setMappingToken]=useState(null);
+  const [family,setFamily]=useState('PO');
+  const [loadError,setLoadError]=useState('');
+  const [reload,setReload]=useState(0);
   const [showMatrix, setShowMatrix]     = useState(false);
   const [matrix, setMatrix]             = useState({});
 
@@ -44,17 +51,26 @@ const Page = () => {
   ]);
 
   const excelInputRef = useRef(null);
+  const requestEpoch=useRef(0);
 
   /* ================= FETCH SUBJECT ================= */
 
-  const fetchSubject = async () => {
+  useEffect(() => {
+    const controller=new AbortController();
+    ++requestEpoch.current;
+    setSaving(false);setParsing(false);
+    setLoading(true);setMappingToken(null);setLoadError('');setMatrix({});setProgrammePOs([]);setProgrammePSOs([]);
+    if(!subjectId){setLoadError('Choose a subject first.');setLoading(false);return ()=>controller.abort();}
+    const fetchSubject = async () => {
     try {
       const res = await axios.get(
-        `/api/subject/${subjectId}`,
-        { withCredentials: true }
+        `/api/subject/${subjectId}/outcome-mapping`,
+        { withCredentials: true,signal:controller.signal,timeout:15000 }
       );
 
       const subject = res.data.subject;
+      if(controller.signal.aborted)return;
+      setProgrammePOs(res.data.po||[]);setProgrammePSOs(res.data.pso||[]);setDefinitionStatus(res.data.definition_status||{});setMappingToken(res.data.token);
 
       setSubjectForm({
         subject_name:     subject.subject_name     || "",
@@ -63,44 +79,22 @@ const Page = () => {
         credits:          subject.credits          || ""
       });
 
-      if (subject.co?.length) setCoList(subject.co);
-
-      if (subject.co_po_matrix && Object.keys(subject.co_po_matrix).length > 0) {
-        setMatrix(subject.co_po_matrix);
-        setShowMatrix(true);
-      }
-
-    } catch {
-      toast.error("Failed to load subject");
+      setCoList(subject.co?.length?editableCOs(subject.co):[{co_code:'',description:'',__mappingKey:'draft-initial'}]);
+      setMatrix(normalizeMapping(subject.co_po_matrix||{}));setShowMatrix(true);
+    } catch(error) {
+      if(!controller.signal.aborted)setLoadError(error.response?.data?.detail||error.message||'Failed to load subject');
     } finally {
-      setLoading(false);
+      if(!controller.signal.aborted)setLoading(false);
     }
-  };
-
-  /* ================= FETCH PROGRAMME PO ================= */
-
-  const fetchProgrammePOs = async () => {
-    try {
-      const res = await axios.get(
-        `/api/programmes_po_target/${subjectId}`,
-        { withCredentials: true }
-      );
-      setProgrammePOs(res.data.po || []);
-    } catch {
-      toast.error("Failed to fetch programme POs");
-    }
-  };
-
-  useEffect(() => {
-    if (subjectId) {
-      fetchSubject();
-      fetchProgrammePOs();
-    }
-  }, [subjectId]);
+    };
+    void fetchSubject();
+    return ()=>{requestEpoch.current++;controller.abort();};
+  }, [subjectId,user?.id,user?._id,reload]);
 
   /* ================= EXCEL UPLOAD ================= */
 
   const handleExcelUpload = (e) => {
+    const generation=requestEpoch.current;
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -122,6 +116,7 @@ const Page = () => {
     reader.onload = async (evt) => {
       try {
         const XLSX = await loadXLSX();
+        if(requestEpoch.current!==generation)return;
         const workbook  = XLSX.read(evt.target.result, { type: "binary" });
         const sheetName = workbook.SheetNames[0];
         const sheet     = workbook.Sheets[sheetName];
@@ -135,24 +130,27 @@ const Page = () => {
           return;
         }
 
-        const imported = mergeCoImport(rows, coList, matrix, programmePOs);
-        setCoList(imported.coList);
+        const current=coList.some(co=>co.co_code?.trim()||co.description?.trim())?mappingDraft(coList,matrix):{coList:[],matrix:{}};
+        const imported = mergeCoImport(rows, current.coList, current.matrix, programmePOs,programmePSOs);
+        setCoList(editableCOs(imported.coList));
         setMatrix(imported.matrix);
         setShowMatrix(true);
 
         toast.success(
-          `Imported ${imported.importedCount} COs. Existing mappings kept; supplied PO values applied.`
+          `Imported ${imported.importedCount} COs. Existing mappings kept; supplied PO/PSO values applied.`
         );
 
       } catch (err) {
+        if(requestEpoch.current!==generation)return;
         console.error(err);
         toast.error(err?.message || "Failed to parse Excel file. Check the format and try again.");
       } finally {
-        setParsing(false);
+        if(requestEpoch.current===generation)setParsing(false);
       }
     };
 
     reader.onerror = () => {
+      if(requestEpoch.current!==generation)return;
       toast.error("Could not read file.");
       setParsing(false);
     };
@@ -164,12 +162,12 @@ const Page = () => {
 
   const handleCoChange = (index, field, value) => {
     const updated = [...coList];
-    updated[index][field] = value;
+    updated[index]={...updated[index],[field]:value};
     setCoList(updated);
   };
 
   const addMoreCo = () => {
-    setCoList([...coList, { co_code: "", description: "", threshold: 0 }]);
+    setCoList([...coList, { co_code: "", description: "", threshold: 0,__mappingKey:crypto.randomUUID() }]);
   };
 
   const removeCo = (index) => {
@@ -180,49 +178,33 @@ const Page = () => {
   /* ================= CREATE MATRIX ================= */
 
   const generateMatrix = () => {
-    const newMatrix = {};
-    coList.forEach((co) => {
-      if (!co.co_code?.trim()) return;
-      newMatrix[co.co_code] = {};
-      programmePOs.forEach((po) => {
-        newMatrix[co.co_code][po.po_code] =
-          matrix?.[co.co_code]?.[po.po_code] ?? 0;
-      });
-    });
-    setMatrix(newMatrix);
-    setShowMatrix(true);
+    try{const draft=mappingDraft(coList,matrix);setMatrix(draft.matrix);setCoList(editableCOs(draft.coList));setShowMatrix(true);}
+    catch(error){toast.error(error.message);}
   };
 
   const handleMatrixChange = (coCode, poCode, value) => {
-    setMatrix((prev) => ({
-      ...prev,
-      [coCode]: {
-        ...prev[coCode],
-        [poCode]: Number(value),
-      },
-    }));
+    setMatrix(prev=>changeMapping(prev,coCode,poCode,value));
   };
 
   /* ================= SAVE ================= */
 
   const handleSave = async () => {
-    const validCOs = coList.filter(
-      (co) => co.co_code?.trim() && co.description?.trim()
-    );
-
+    const generation=requestEpoch.current;
     try {
+      const draft=mappingDraft(coList,matrix);
       setSaving(true);
-      await axios.put(
-        `/api/subjects/${subjectId}`,
-        { ...subjectForm, co_list: validCOs, co_po_matrix: matrix },
+      const res=await axios.put(
+        `/api/subject/${subjectId}/outcome-mapping`,
+        { token:mappingToken,co_list:draft.coList,co_po_matrix:draft.matrix },
         { withCredentials: true }
       );
+      if(requestEpoch.current!==generation)return;
       toast.success("Subject saved successfully");
-      router.back();
-    } catch {
-      toast.error("Save failed");
+      setMappingToken(res.data.token);setCoList(editableCOs(res.data.subject.co));setMatrix(normalizeMapping(res.data.subject.co_po_matrix||{}));
+    } catch(error) {
+      if(requestEpoch.current===generation)toast.error(typeof error.response?.data?.detail==='string'?error.response.data.detail:error.message||"Save failed");
     } finally {
-      setSaving(false);
+      if(requestEpoch.current===generation)setSaving(false);
     }
   };
 
@@ -237,10 +219,8 @@ const Page = () => {
     );
   }
 
-  const matrixPOKeys = [...new Set([
-    ...programmePOs.map((po) => po.po_code),
-    ...Object.values(matrix).flatMap((row) => Object.keys(row || {})),
-  ])];
+  if(loadError)return <div><Navbar title="Subject Details"/><div role="alert" className="m-6 rounded border bg-white p-6"><p>{loadError}</p><button onClick={()=>setReload(n=>n+1)} className="mt-4 rounded border p-2">Retry</button></div></div>;
+  const columns=mappingColumns(programmePOs,programmePSOs,matrix,family);
 
   return (
     <div className="min-h-screen " style={{ backgroundColor: user?.color || "#cc6600", minHeight: "100vh" }}>
@@ -260,6 +240,8 @@ const Page = () => {
 
       {/* Main Container */}
       <div className="p-6 max-w-6xl mx-auto bg-white rounded shadow">
+        <h1 className="mb-1 text-xl font-semibold">{subjectForm.subject_name}</h1>
+        <p className="mb-5 text-sm text-gray-500">{subjectForm.subject_code} · CO, PO and PSO mappings</p>
 
         {/* ── Excel Upload Banner ─────────────────────────────────────────── */}
         <div   style={{ backgroundColor: (user?.color)+"20",borderColor:user?.color }} className="mb-6 border-2 border-dashed  rounded-xl bg-orange-50 p-4">
@@ -280,12 +262,12 @@ const Page = () => {
                 </code>
                 &nbsp;
                 <code className="bg-white border border-gray-200 px-1 rounded text-orange-600">
-                  PO1&nbsp;PO2&nbsp;PO3&nbsp;…
+                  PO1 PO2 PSO1 PSO2 …
                 </code>
                 &nbsp;{t("importNote2")}
               </p>
               <p className="text-sm text-gray-600 mt-2">
-                Import updates or adds COs and keeps existing mappings. Blank PO cells keep the saved value; enter 0 to clear a mapping.
+                Import updates or adds COs and keeps existing PO/PSO mappings. Blank spreadsheet cells keep saved values; enter 0 to record no mapping.
               </p>
             </div>
 
@@ -327,7 +309,7 @@ const Page = () => {
             <div key={index} className="border p-3 rounded bg-gray-50 relative">
               <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
                 <input
-                  disabled={parsing || saving}
+                  disabled={parsing || saving || !mappingToken}
                   placeholder={t("coCode")}
                   value={co.co_code}
                   onChange={(e) => handleCoChange(index, "co_code", e.target.value)}
@@ -377,12 +359,21 @@ const Page = () => {
         {/* ── Matrix Table ────────────────────────────────────────────────── */}
         {showMatrix && (
           <div className="mt-6 overflow-x-auto">
+            <h2 className="mb-2 text-lg font-semibold">CO → PO / PSO mapping</h2>
+            <div className="mb-3 flex gap-2" role="group" aria-label="Outcome mapping type">
+              {['PO','PSO'].map(kind=><button key={kind} aria-pressed={family===kind} onClick={()=>setFamily(kind)} className={`rounded border px-4 py-2 ${family===kind?'bg-slate-800 text-white':'bg-white text-slate-800'}`}>{kind==='PO'?'Programme Outcomes (PO)':'Programme Specific Outcomes (PSO)'}</button>)}
+            </div>
+            <p className="mb-3 text-sm text-gray-600">Blank = not recorded. 0 = explicitly no mapping. Changes in one tab keep the other tab’s mappings.</p>
+            {!columns.some(c=>c.declared)&&<p role="status" className="mb-3 rounded border bg-amber-50 p-3">No {family} definitions are configured. Ask the institute administrator to add them to this programme first.</p>}
+            {definitionStatus[family]==='incomplete'&&<p role="alert" className="mb-3 rounded border bg-amber-50 p-3">Programme {family} definitions are incomplete or duplicated. Ask the administrator to correct them before saving mappings for this family.</p>}
+            {columns.some(c=>!c.declared)&&<p role="alert" className="mb-3 rounded border bg-amber-50 p-3">Some saved outcomes are no longer defined in this programme. Clear their cells or ask the administrator to restore the definitions before saving.</p>}
+            {columns.length>0&&<>
             <table className="min-w-full border border-gray-300">
               <thead>
                 <tr className="bg-gray-100">
-                  <th className="border p-2 text-gray-400">CO \ PO</th>
-                  {matrixPOKeys.map((poKey) => (
-                    <th key={poKey} className="border p-2">{poKey}</th>
+                  <th className="border p-2 text-gray-400">CO \ {family}</th>
+                  {columns.map(column => (
+                    <th key={column.code} title={column.description} className="border p-2">{column.code}{!column.declared?' ⚠':''}</th>
                   ))}
                 </tr>
               </thead>
@@ -392,21 +383,19 @@ const Page = () => {
                   .map((co) => (
                     <tr key={co.co_code}>
                       <td className="border p-2 font-medium">{co.co_code}</td>
-                      {matrixPOKeys.map((poKey) => (
-                        <td key={poKey} className="border p-2 text-center">
-                          <input
+                      {columns.map(column => {
+                        const key=co.__mappingKey||normalOutcomeCode(co.co_code),value=matrix[key]?.[column.code];
+                        return <td key={column.code} className="border p-2 text-center">
+                          <select aria-label={`${normalOutcomeCode(co.co_code)} to ${column.code}`}
                             disabled={parsing || saving}
-                            type="number"
-                            min={0}
-                            max={3}
-                            value={matrix?.[co.co_code]?.[poKey] ?? 0}
+                            value={value===undefined?'':[0,1,2,3].includes(value)?String(value):'invalid'}
                             onChange={(e) =>
-                              handleMatrixChange(co.co_code, poKey, e.target.value)
+                              handleMatrixChange(key, column.code, e.target.value)
                             }
-                            className="w-16 p-1 border rounded text-center"
-                          />
-                        </td>
-                      ))}
+                            className="min-w-24 p-2 border rounded text-center"
+                          ><option value="">— Blank</option><option value="invalid" disabled>Invalid saved value</option>{[0,1,2,3].map(weight=><option key={weight} value={weight} disabled={!column.declared}>{weight}</option>)}</select>
+                        </td>;
+                      })}
                     </tr>
                   ))}
               </tbody>
@@ -414,6 +403,7 @@ const Page = () => {
             <p className="text-sm text-gray-500 mt-2">
              {t("mappingNote")}
             </p>
+            </>}
           </div>
         )}
 
@@ -423,7 +413,7 @@ const Page = () => {
             {tc("cancel")}
           </button>
           <button
-            disabled={saving || parsing}
+            disabled={saving || parsing || !mappingToken}
             onClick={handleSave}
               style={{ backgroundColor: user?.color || "#cc6600",}}
             className=" text-white px-6 py-2 rounded"

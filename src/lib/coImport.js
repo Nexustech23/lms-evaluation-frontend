@@ -1,5 +1,5 @@
 // Build a complete draft first. A rejected workbook must not change the editor.
-export function mergeCoImport(rows, existingCOs = [], existingMatrix = {}, programmePOs = []) {
+export function mergeCoImport(rows, existingCOs = [], existingMatrix = {}, programmePOs = [], programmePSOs = []) {
   if (!Array.isArray(rows) || rows.length < 2 || !Array.isArray(rows[0]))
     throw new Error("Excel file is empty or has no data rows.");
   const text = (value) => String(value ?? "").trim();
@@ -7,7 +7,9 @@ export function mergeCoImport(rows, existingCOs = [], existingMatrix = {}, progr
   if (!header[0] || !header[1])
     throw new Error("The first two columns must have CO code and description headers.");
 
-  const knownPOs = new Map(programmePOs.map((po) => [text(po.po_code).toUpperCase(), text(po.po_code)]));
+  const knownPOs = new Map([...programmePOs,...programmePSOs].map((po) => {
+    const code=text(po.pso_code||po.po_code).replace(/[\s_-]/g,'').toUpperCase();return [code,code];
+  }));
   const columns = [];
   const seenPOs = new Set();
   for (let index = 2; index < header.length; index++) {
@@ -17,9 +19,9 @@ export function mergeCoImport(rows, existingCOs = [], existingMatrix = {}, progr
         throw new Error(`Column ${index + 1} has values but no PO header.`);
       continue;
     }
-    const key = name.toUpperCase();
+    const key = name.replace(/[\s_-]/g,'').toUpperCase();
     const code = knownPOs.get(key) || (knownPOs.size === 0 && /^PO\d+$/i.test(name) ? key : null);
-    if (!code) throw new Error(`Unknown PO column: ${name}. Use this programme's PO codes.`);
+    if (!code) throw new Error(`Unknown PO/PSO column: ${name}. Use this programme's defined outcome codes.`);
     if (seenPOs.has(code)) throw new Error(`Duplicate PO column: ${name}.`);
     seenPOs.add(code);
     columns.push({ index, code });

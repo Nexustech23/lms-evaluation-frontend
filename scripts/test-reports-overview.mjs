@@ -30,6 +30,8 @@ function load(path, overrides = {}) {
   const sandboxModule = { exports: {} };
   const mockRequire = (name) => {
     if (name in overrides) return overrides[name];
+    if (name === './reportLibraryModel') return libraryModel;
+    if (name === './reportLibrary') return {__esModule:true,default:()=>null};
     // These rendering/key tests never fetch; request behavior has its own suite.
     if (name === "@/lib/reportViews") return { loadReportView() { throw new Error("Unexpected report request in rendering test"); } };
     if (name.endsWith(".css")) return { __esModule: true, default: new Proxy({}, { get: (_, key) => String(key) }) };
@@ -49,6 +51,7 @@ function load(path, overrides = {}) {
   vm.runInNewContext(compiled, { module: sandboxModule, exports: sandboxModule.exports, require: mockRequire });
   return sandboxModule.exports;
 }
+const libraryModel = load('../src/app/admin/reports/reportLibraryModel.js');
 const ui = load("../src/app/admin/reports/overviewUi.js");
 const scope = { programme: "p1", batch: "b1", semester: 6 };
 const tile = (value, of, extra = {}) => ({ value, of, previous: null, reason: null, ...extra });
@@ -76,11 +79,11 @@ function render(data = fixture(), subjectData = analysis(), extra = {}) {
   }));
 }
 
-test("approved layout renders real response values, four KPIs and all report links with the selected scope", () => {
+test("performance overview renders real response values, four KPIs and scoped drilldown links", () => {
   const html = render();
   assert.equal((html.match(/class="metric(?: primaryMetric)?\s*"/g) || []).length, 4);
   for (const text of ["88.4%", "7.62", "95%", "1,178 of 1,240", "Arrear", "Semester performance", "Subject performance", "Needs attention"]) assert.ok(html.includes(text), text);
-  for (const path of ["result-analysis", "backlog-at-risk", "attainment", "data-check", "evaluation-board", "scorecard", "evidence-packs", "weekly-summary"]) {
+  for (const path of ["result-analysis", "backlog-at-risk"]) {
     assert.ok(html.includes(`/admin/reports/${path}?programme=p1&amp;batch=b1&amp;semester=6`), path);
   }
   assert.match(html, /segment=at-risk/);
@@ -128,7 +131,7 @@ test("subject endpoint failure keeps the overview useful and offers retry", () =
 });
 
 test("request keys separate accounts and filters; tab-only navigation retains its request key", () => {
-  const page = load("../src/app/admin/reports/page.js", {
+  const page = load("../src/app/admin/reports/reportsHome.js", {
     "axios": {}, "@/app/AuthContext": { AuthContext: React.createContext(null) },
     "@/institute/instituteKind": {}, "@/components/LocaleSwitcher": () => null,
     "./scope": {}, "./overviewUi": ui,
@@ -150,7 +153,7 @@ test("English, Hindi and Bengali contain the same dashboard labels", () => {
 });
 
 test("the ribbon uses the returned institute and semester, with honest loading fallbacks", () => {
-  const page = load("../src/app/admin/reports/page.js", {
+  const page = load("../src/app/admin/reports/reportsHome.js", {
     "axios": {}, "@/app/AuthContext": { AuthContext: React.createContext(null) },
     "@/institute/instituteKind": {}, "@/components/LocaleSwitcher": () => null,
     "./scope": {}, "./overviewUi": ui,
@@ -165,6 +168,20 @@ test("the ribbon uses the returned institute and semester, with honest loading f
   const loading = header({ refreshDisabled: true, onRefresh() {} });
   assert.match(loading, /Institute workspace/);
   assert.doesNotMatch(loading, /Demo University|Semester 5|2026|SAMPLE DATA|DESIGN PREVIEW/);
+});
+
+test('report library access requires a college Institute Admin without starting academic requests',()=>{
+  for(const [user,allowed] of [[{id:'a',role:2,institute_type:'college'},true],[{id:'a',role:'2',institute_type:'college'},true],[{id:'a',role:3,institute_type:'college'},false],[{id:'a',role:2,institute_type:'school'},false],[null,false]]){
+    const page=load('../src/app/admin/reports/reportsHome.js',{
+      '@/app/AuthContext':{AuthContext:React.createContext({user})},
+      '@/institute/instituteKind':{COLLEGE:'college',instituteTypeOf:value=>value?.institute_type||'college'},
+      '@/components/LocaleSwitcher':()=>null,'next/navigation':{useSearchParams:()=>new URLSearchParams()},
+      './scope':{useScope:()=>selection},'./overviewUi':ui,
+      './reportLibrary':{__esModule:true,default:()=>React.createElement('p',null,'catalogue-rendered')},
+    });
+    const html=renderToStaticMarkup(React.createElement(page.default));
+    assert.equal(html.includes('catalogue-rendered'),allowed);
+  }
 });
 
 test("the subject table preserves full names and real zeroes while excluding suppressed subjects", () => {
